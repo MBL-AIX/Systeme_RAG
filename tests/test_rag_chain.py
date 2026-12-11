@@ -58,7 +58,9 @@ def test_keyword_search_finds_proper_names():
     jazz = Document(page_content="Titre : Naïssam Jalal en concert", metadata={"uid": "jazz", "chunk_id": 0})
     other = Document(page_content="Titre : Atelier poterie", metadata={"uid": "poterie", "chunk_id": 0})
     # La recherche vectorielle ne renvoie que l'atelier, BM25 doit rattraper le concert.
-    store = StoreWithDocstore([(other, 0.1)], [jazz, other])
+    # Quelques documents de remplissage : avec deux documents seulement, l'IDF de BM25 vaut zero.
+    fillers = [Document(page_content=f"Titre : Exposition {i}", metadata={"uid": f"expo{i}"}) for i in range(3)]
+    store = StoreWithDocstore([(other, 0.1)], [jazz, other, *fillers])
     assistant = RAGAssistant(store, FakeListChatModel(responses=["ok"]), top_k=2, now_fn=lambda: NOW)
 
     uids = [d.metadata["uid"] for d, _ in assistant.retrieve("concert de Naissam Jalal")]
