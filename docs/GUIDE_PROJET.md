@@ -65,19 +65,30 @@ Résultat : `data/processed/events_clean.json`.
 
 `src/rag/chain.py` assemble la chaîne LangChain :
 
-1. la question est vectorisée et FAISS renvoie les morceaux les plus proches ;
+1. la question est vectorisée sur la machine, puis FAISS (proximité de sens) et
+   BM25 (mots exacts, utile pour les noms propres) cherchent les morceaux les
+   plus proches ; les deux listes sont fusionnées ;
 2. on ne garde qu'un morceau par événement et on écarte les événements terminés ;
 3. les 5 meilleurs événements sont insérés dans un prompt qui impose de
    répondre uniquement à partir de ce contexte, de dire clairement quand rien
    ne correspond et de refuser les questions hors sujet ;
-4. Ministral 3 (3B), le modèle open source de Mistral exécuté en local par
-   Ollama, rédige la réponse. L'API Mistral peut le remplacer via
-   `LLM_PROVIDER=mistral`.
+4. un modèle Mistral rédige la réponse. C'est la seule étape qui peut sortir
+   de la machine.
 
-Pourquoi en local ? Depuis fin 2026, le plan gratuit de Mistral ne donne plus
-accès à l'API. Exécuter le modèle open source de Mistral sur la machine garde
-le POC gratuit, sans dépendance réseau pendant la démo, et sans envoyer de
-données à un tiers.
+Deux façons de faire tourner ce modèle, au choix dans le `.env` :
+
+- `LLM_PROVIDER=mistral` : l'API Mistral (`mistral-small-latest`). La réponse
+  arrive en une seconde environ. C'est ce qu'on utilise pour la démo.
+- `LLM_PROVIDER=ollama` : Ministral 3 (3B) en local avec Ollama. C'est gratuit
+  et ça marche sans internet, mais il faut compter près de deux minutes par
+  réponse sur un portable sans GPU.
+
+Pourquoi les deux ? Le projet a commencé en local parce que le plan gratuit de
+Mistral ne donne plus accès à l'API. Ça a permis de tout construire sans rien
+payer. Pour la démo, deux minutes d'attente par question, c'était trop : on a
+activé le paiement à l'usage, avec des crédits prépayés et sans recharge
+automatique. Une question coûte moins d'un dixième de centime. Le mode local
+reste prêt au cas où internet ou l'API ne répondent pas le jour J.
 
 ## Étape 6 - Exposer une API
 
@@ -92,7 +103,7 @@ générée automatiquement sur `/docs`.
   des simulations (API Open Agenda, embeddings, LLM). Ils tournent en quelques
   secondes et à chaque push via GitHub Actions.
 - **Tests d'intégration** : vérifient la chaîne complète sur l'index réel
-  quand il est construit et qu'Ollama tourne.
+  quand il est construit, avec l'API Mistral ou Ollama selon le `.env`.
 
 ## Étape 8 - Évaluer la qualité
 
@@ -104,7 +115,11 @@ confuse. `eval/evaluate_rag.py` pose ces questions à l'assistant et calcule :
 - le respect du comportement attendu (répondre, refuser, recadrer) ;
 - la présence des éléments clés attendus dans la réponse et dans le contexte ;
 - la similarité sémantique entre réponse et référence ;
-- les métriques Ragas (fidélité au contexte, pertinence, précision et rappel du contexte).
+- les métriques Ragas (fidélité au contexte, pertinence, précision et rappel du contexte),
+  avec Mistral Small comme juge.
+
+Avec l'API Mistral, une évaluation complète prend quelques minutes. Les
+résultats sont comparés au mode local dans le rapport technique, section 7.
 
 ## Étape 9 - Conteneuriser
 
@@ -116,7 +131,8 @@ Une seule commande suffit : `docker compose up --build`.
 
 | Objectif | Commande |
 |---|---|
-| installer le modèle | `ollama pull ministral-3:3b` |
+| installer le modèle local (repli) | `ollama pull ministral-3:3b` |
+| changer de mode | `LLM_PROVIDER=mistral` ou `ollama` dans `.env` |
 | tout reconstruire | `python -m scripts.run_pipeline` |
 | lancer l'API | `uvicorn api.main:app` |
 | démo | `python -m scripts.demo_queries` |
