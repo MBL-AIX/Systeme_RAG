@@ -30,7 +30,9 @@ _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((?:[^)]+)\)")
 _MD_BULLET_RE = re.compile(r"^\s*[-*+]\s+", re.MULTILINE)
 _SPACES_RE = re.compile(r"[ \t  ]+")
 _BLANK_LINES_RE = re.compile(r"\n{3,}")
-_PARIS_DISTRICT_RE = re.compile(r"^paris\s*\d{0,2}(e|er|eme)?$", re.IGNORECASE)
+_PARIS_DISTRICT_RE = re.compile(
+    r"^paris([\s-]*(\(75\)|\d{1,2}(e|er|eme)?([\s-]*arrondissement)?))?$", re.IGNORECASE
+)
 
 
 def pick_lang(value: Any) -> str:
