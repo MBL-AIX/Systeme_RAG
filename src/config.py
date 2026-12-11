@@ -74,7 +74,7 @@ def get_settings() -> Settings:
     llm_provider = os.getenv("LLM_PROVIDER", "ollama").lower()
     embed_provider = os.getenv("EMBED_PROVIDER", "local").lower()
     if llm_provider == "mistral":
-        llm_model = os.getenv("MISTRAL_LLM_MODEL", "open-mistral-nemo")
+        llm_model = os.getenv("MISTRAL_LLM_MODEL", "mistral-small-latest")
     else:
         llm_model = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
     if embed_provider == "mistral":
