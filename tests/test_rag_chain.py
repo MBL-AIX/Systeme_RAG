@@ -47,3 +47,19 @@ def test_finished_events_are_skipped():
 def test_empty_question_is_rejected():
     with pytest.raises(InvalidQuestionError):
         make_assistant([]).ask("  ")
+
+
+def test_keyword_search_finds_proper_names():
+    class StoreWithDocstore(FakeStore):
+        def __init__(self, results, docs):
+            super().__init__(results)
+            self.docstore = type("D", (), {"_dict": {str(i): d for i, d in enumerate(docs)}})()
+
+    jazz = Document(page_content="Titre : Naïssam Jalal en concert", metadata={"uid": "jazz", "chunk_id": 0})
+    other = Document(page_content="Titre : Atelier poterie", metadata={"uid": "poterie", "chunk_id": 0})
+    # La recherche vectorielle ne renvoie que l'atelier, BM25 doit rattraper le concert.
+    store = StoreWithDocstore([(other, 0.1)], [jazz, other])
+    assistant = RAGAssistant(store, FakeListChatModel(responses=["ok"]), top_k=2, now_fn=lambda: NOW)
+
+    uids = [d.metadata["uid"] for d, _ in assistant.retrieve("concert de Naissam Jalal")]
+    assert "jazz" in uids
