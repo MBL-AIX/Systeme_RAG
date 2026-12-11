@@ -19,6 +19,9 @@ data/index/*
 !data/processed/.gitkeep
 !data/index/.gitkeep
 
+# Modeles d'embedding telecharges localement
+models/
+
 # Support de soutenance genere localement
 docs/presentation.pptx
 scripts/build_slides.py
