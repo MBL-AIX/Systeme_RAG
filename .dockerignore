@@ -1,0 +1,17 @@
+.git
+.github
+.env
+envp7
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+data
+docs
+tests
+_bmad
+_bmad-output
+.claude
+context.md
+*.log
