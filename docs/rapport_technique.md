@@ -55,7 +55,7 @@ flowchart LR
     subgraph RAG["src/rag/chain.py"]
         R[Retriever hybride<br/>FAISS + BM25, fusion RRF]
         P[Prompt anti-hallucination]
-        L[Ministral 3 3B<br/>via Ollama]
+        L[LLM : Mistral Small via l'API<br/>ou Ministral 3 3B via Ollama]
     end
     subgraph API["api/ (FastAPI, Docker)"]
         A1[POST /ask]
@@ -78,7 +78,7 @@ sequenceDiagram
     participant API as FastAPI /ask
     participant RAG as RAGAssistant
     participant IDX as FAISS + BM25
-    participant LLM as Ministral 3 (Ollama)
+    participant LLM as LLM (API Mistral ou Ollama)
     U->>API: POST /ask {question, top_k}
     API->>API: validation Pydantic (3-500 car., top_k 1-10)
     API->>RAG: ask(question, top_k)
@@ -102,7 +102,7 @@ sequenceDiagram
 | `api/main.py`, `api/schemas.py` | API REST FastAPI, validation des entrées, codes d'erreur, documentation Swagger. |
 | `scripts/` | Pipeline complet en une commande, démo, recherche d'agenda. |
 | `eval/` | Jeu de test annoté et script d'évaluation automatique. |
-| `Dockerfile`, `docker-compose.yml` | Conteneurisation de l'API ; Ollama reste sur l'hôte. |
+| `Dockerfile`, `docker-compose.yml` | Conteneurisation de l'API. Le conteneur appelle l'API Mistral, ou Ollama sur l'hôte en mode local. |
 
 ### Technologies utilisées
 
@@ -113,9 +113,9 @@ sequenceDiagram
 | Base vectorielle | FAISS (`faiss-cpu` 1.9) |
 | Recherche par mots-clés | BM25 (`rank-bm25`) |
 | Embeddings | fastembed (ONNX) - `paraphrase-multilingual-MiniLM-L12-v2` ; option `mistral-embed` |
-| LLM | Ministral 3 3B (Mistral AI, open weights) servi par Ollama ; option API Mistral `open-mistral-nemo` |
+| LLM | `mistral-small-latest` via l'API Mistral ; repli local : Ministral 3 3B servi par Ollama |
 | API | FastAPI + Uvicorn, Pydantic v2 |
-| Tests / évaluation | pytest, pytest-cov, Ragas (optionnel), métriques lexicales et sémantiques maison |
+| Tests / évaluation | pytest, pytest-cov, Ragas (juge : Mistral Small), métriques lexicales et sémantiques maison |
 | Conteneurisation | Docker, Docker Compose |
 | CI | GitHub Actions |
 
@@ -188,23 +188,41 @@ la fois la recherche et le LLM à relier une question à un événement.
 
 ## 4. Choix du modèle NLP
 
-**Modèle sélectionné : Ministral 3 (3B, instruct, version 2512)**, modèle à
-poids ouverts publié par Mistral AI, exécuté en local par Ollama (quantification
-Q4, environ 3 Go).
+La chaîne n'utilise un modèle de langage qu'à un seul endroit : la rédaction de
+la réponse. La recherche (embeddings, FAISS, BM25) tourne entièrement sur la
+machine. On a donc pu tester deux façons de faire tourner ce modèle, en gardant
+exactement le même index.
 
-**Pourquoi ce modèle ?**
+**Modèle retenu : `mistral-small-latest` via l'API Mistral** (aujourd'hui
+`mistral-small-2603`, Mistral Small 4).
 
-| Critère | Justification |
-|---|---|
-| Coût | Gratuit. Le plan gratuit de Mistral ne donne plus accès à l'API (erreur 402 `billing_no_api_budget_configured` constatée sur les embeddings et la génération pendant le projet). Le modèle open source de Mistral conserve la famille de modèles demandée sans abonnement. |
-| Qualité | Modèle instruct récent, bon en français, suffisant pour reformuler un contexte court et suivre des règles. |
-| Contraintes matérielles | 3B paramètres : tient dans 8 Go de RAM sur CPU, contrairement aux variantes 8B et 14B. |
-| Compatibilité LangChain | `ChatOllama` (paquet `langchain-ollama`) s'insère dans la même chaîne que `ChatMistralAI`. |
-| Confidentialité, démo | Aucune donnée ne quitte la machine ; la démo ne dépend pas d'internet. |
-| Réversibilité | `LLM_PROVIDER=mistral` bascule vers l'API Mistral (`open-mistral-nemo`) sans changer le code. |
+**Solution de repli : Ministral 3 (3B, instruct)** exécuté en local par Ollama
+(quantification Q4, environ 3 Go). On passe de l'un à l'autre avec une seule
+variable, `LLM_PROVIDER`, sans toucher au code.
 
-Réglages : température 0,2 (réponses stables et factuelles), contexte de
-4 096 tokens, 450 tokens générés au maximum.
+**Pourquoi ce choix ?**
+
+| Critère | API Mistral Small | Ministral 3 3B en local |
+|---|---|---|
+| Latence | environ 1 s par réponse en médiane | environ 106 s en médiane sur notre portable (CPU de 2014, sans GPU) |
+| Qualité | 13 comportements corrects sur 13 après ajustement du prompt, réponses plus complètes | 10 sur 13, refus trop prudents quand l'information est pourtant là |
+| Coût | payant à l'usage : 0,15 $ par million de tokens en entrée, 0,60 $ en sortie. Une question coûte moins d'un dixième de centime | gratuit |
+| Dépendances | il faut internet et une clé avec le paiement à l'usage activé | rien, une fois le modèle téléchargé |
+| Confidentialité | la question et les événements trouvés sont envoyés à Mistral (des données publiques d'Open Agenda) | rien ne quitte la machine |
+| Intégration LangChain | `ChatMistralAI` | `ChatOllama`, dans la même chaîne |
+
+Au début du projet, on est parti sur le mode local par nécessité : le plan
+gratuit de Mistral ne donne plus accès à l'API (erreur 402
+`billing_no_api_budget_configured`). Le mode local a permis de construire et
+de tester toute la chaîne sans rien payer. Mais avec près de deux minutes par
+réponse, une démo devient pénible et un vrai service est impossible. On a donc
+activé le paiement à l'usage, avec des crédits prépayés et sans recharge
+automatique, ce qui plafonne la dépense. Le mode local reste en place : il sert
+si internet ou l'API tombent pendant une démo.
+
+Réglages : température 0,2 pour des réponses stables et factuelles. En local,
+le contexte est limité à 4 096 tokens et la réponse à 450 tokens pour garder
+un temps de génération raisonnable sur CPU.
 
 **Prompting.** Prompt système (extrait) :
 
@@ -214,12 +232,18 @@ Nous sommes le {today}.
 Règles :
 1. Réponds uniquement à partir des événements fournis dans le CONTEXTE. N'invente jamais d'événement, de date, de lieu, de prix ni de lien.
 2. Si aucun événement du contexte ne correspond à la demande, réponds : "Je n'ai pas trouvé d'événement correspondant dans la base de Puls-Events." ...
-3. Si la question ne concerne pas les sorties ou événements culturels, réponds : "Je suis l'assistant culturel de Puls-Events : je réponds uniquement aux questions sur les événements culturels."
-4. Si la question est incompréhensible, demande poliment de la reformuler.
-5. Pour chaque événement recommandé, donne le titre exact, les dates, le lieu et le tarif s'il est connu. Propose au maximum 5 événements ...
-6. Tiens compte de la date du jour : ne recommande pas un événement déjà terminé.
-7. Réponds en français, de façon concise et chaleureuse, en texte simple ...
+3. Seulement si la question n'a aucun rapport avec les sorties ou événements culturels, réponds : "Je suis l'assistant culturel de Puls-Events : ..." N'utilise jamais cette phrase pour une question qui parle de concerts, de spectacles, d'expositions ou de sorties.
+4. Si la question porte sur une autre ville que {city}, réponds : "Je n'ai pas trouvé d'événement ..." puis précise que la base ne couvre que {city} et ses environs.
+5. Si la question parle de sorties mais reste confuse ou mal écrite (fautes, abréviations, langage familier), demande poliment de préciser ce qui est recherché. ...
+6. Pour chaque événement recommandé, donne le titre exact, les dates, le lieu et le tarif s'il est connu. Propose au maximum 5 événements ...
+7. Tiens compte de la date du jour : ne recommande pas un événement déjà terminé.
+8. Réponds en français, de façon concise et chaleureuse, en texte simple ...
 ```
+
+Les règles 3, 4 et 5 ont été réécrites après le premier passage sur l'API.
+Mistral Small répondait « hors sujet » à la question sur Marseille et à la
+question mal écrite, alors que les deux parlent bien de sorties. La section 7
+montre l'effet de ce changement.
 
 Le message utilisateur contient les événements numérotés (`[Événement 1]`...)
 avec leur lien, puis la question. La date du jour est écrite en toutes lettres
@@ -227,11 +251,14 @@ en français par le code, pour ne pas dépendre de la locale du système et pour
 que « ce week-end » soit interprétable.
 
 **Limites du modèle.**
-- Latence élevée sur CPU ancien : 106 secondes par réponse en médiane.
-- Un modèle de 3B suit moins bien les consignes qu'un grand modèle : il peut
-  être trop prudent (refus alors qu'un événement pertinent est dans le contexte)
-  ou ajouter des suggestions non demandées.
-- Fenêtre de 4 096 tokens : limite le contexte à environ 5 événements.
+- Les dates relatives restent fragiles, même avec Mistral Small : sur la
+  question mal écrite, il parle de « ce soir, samedi 13 décembre » alors qu'on
+  est le vendredi 11.
+- Il ajoute parfois une phrase de lui-même (proposer d'élargir la recherche,
+  rappeler que la base ne couvre que Paris). C'est utile pour l'utilisateur,
+  mais ça peut faire baisser le score de fidélité de Ragas.
+- En mode local, le modèle 3B est lent et trop prudent, et sa fenêtre de
+  4 096 tokens limite le contexte à environ 5 événements.
 
 ## 5. Construction de la base vectorielle
 
@@ -286,12 +313,12 @@ curl -X POST http://localhost:8000/ask \
   -d '{"question": "Quels concerts de jazz à Paris ce vendredi 11 décembre ?", "top_k": 5}'
 ```
 
-Réponse obtenue dans le conteneur Docker (sources tronquées à deux) :
+Réponse obtenue dans le conteneur Docker, avec `LLM_PROVIDER=mistral` (sources tronquées à deux). La réponse arrive en un peu plus d'une seconde, contre plus de trois minutes pour la même question en local :
 
 ```json
 {
   "question": "Quels concerts de jazz à Paris ce vendredi 11 décembre ?",
-  "answer": "Voici le concert de jazz qui a lieu ce vendredi 11 décembre à Paris :\n\n**Jazzmazz : Naïssam Jalal en concert**\n- Date : Vendredi 11 décembre, 20h00\n- Lieu : Centre Culturel Arménien Alex Manoogian\n- Tarif : Non précisé (à vérifier sur place ou via le lien fourni)",
+  "answer": "Voici les concerts de jazz à Paris ce vendredi 11 décembre 2026 :\n\n1. Jazzmazz : Naïssam Jalal en concert\nDates : Vendredi 11 décembre, 20h00\nLieu : Centre Culturel Arménien Alex Manoogian\nTarif : Non précisé (bénéfice pour un programme de jeunes musiciens)\n\n2. Laura Buenrostro Latin jazz\nDates : Vendredi 11 décembre, 21h00\nLieu : Le Melville, 28 Rue Jean Mermoz, 75008 Paris\nTarif : 10 euros",
   "sources": [
     {
       "uid": "87922778",
@@ -312,8 +339,8 @@ Réponse obtenue dans le conteneur Docker (sources tronquées à deux) :
       "score": 0.0164
     }
   ],
-  "model": "ministral-3:3b",
-  "latency_ms": 221673
+  "model": "mistral-small-latest",
+  "latency_ms": 1351
 }
 ```
 
@@ -330,14 +357,14 @@ Réponse obtenue dans le conteneur Docker (sources tronquées à deux) :
 |---|---|
 | Question vide, trop courte ou trop longue, `top_k` hors bornes, mauvais type | 422 |
 | Index absent (le service démarre quand même en mode dégradé) | 503 |
-| Erreur du modèle de génération (Ollama arrêté, quota API) | 502 |
+| Erreur du modèle de génération (API injoignable, crédits épuisés, Ollama arrêté) | 502 |
 | Reconstruction déjà en cours | 409 |
 | Jeton d'administration invalide sur `/rebuild` | 401 |
 | Échec de la reconstruction | 500 |
 
 Limites : `/rebuild` est synchrone (environ 32 minutes sur la machine de test) ;
-pas d'authentification sur `/ask` ; une seule requête de génération à la fois
-sur CPU.
+pas d'authentification sur `/ask` ; en mode local, une seule requête de génération
+à la fois sur CPU.
 
 ## 7. Évaluation du système
 
@@ -370,82 +397,111 @@ Script `eval/evaluate_rag.py`, exécutable sur l'assistant local ou sur l'API :
 | `semantic_similarity` | similarité cosinus réponse / référence (embeddings) |
 | `latency_ms_median` | temps de réponse médian |
 
-Les métriques Ragas (faithfulness, answer relevancy, context precision, context
-recall) sont intégrées au script mais n'ont pas été exécutées pour ce rapport :
-elles demandent un LLM juge, et le seul disponible gratuitement ici est le
-même modèle 3B sur CPU. Il serait peu fiable comme juge et l'évaluation
-prendrait plusieurs heures. Elles se lancent avec `python -m eval.evaluate_rag`
-dès qu'un juge plus solide est disponible (`LLM_PROVIDER=mistral`). Les
-métriques lexicales et sémantiques servent de repli.
+Le script calcule aussi les quatre métriques Ragas (faithfulness, answer
+relevancy, context precision, context recall). Elles demandent un LLM « juge »
+qui relit chaque réponse : on utilise Mistral Small via l'API, avec les mêmes
+embeddings locaux que l'index. Ragas ne note que les 9 questions qui ont une
+réponse dans la base, donc une seule question notée différemment fait bouger
+la moyenne de plusieurs points. Il faut lire ces scores comme des tendances.
 
 ### Résultats obtenus
 
-Exécution du 11 décembre 2026 (`eval/results/eval_20261211_1225.*`),
-Ministral 3 3B + recherche hybride, `top_k = 5`.
+On a fait trois passages sur les 13 questions, avec le même index et
+`top_k = 5` :
+
+1. **Local** : Ministral 3 3B via Ollama (`eval/results/eval_20261211_1225.*`).
+2. **API** : Mistral Small, même prompt (`eval_20261211_1416.*`).
+3. **API + prompt corrigé** : règles 3, 4 et 5 réécrites (`eval_20261211_1432.*`).
 
 **Analyse quantitative.**
 
-| Métrique | Valeur |
-|---|---|
-| Comportement correct (13 questions) | **76,9 %** (10/13) |
-| Taux de réponse sur les questions répondables | 77,8 % (7/9) |
-| Cas limites correctement gérés | 75 % (3/4) |
-| Éléments attendus présents dans la réponse | 47,2 % |
-| Éléments attendus présents dans le contexte récupéré | 50,9 % |
-| Similarité sémantique réponse / référence | 0,65 |
-| F1 lexical | 0,28 |
-| Latence médiane | 106 s (de 59 s à 243 s) |
-
-Détail par question :
-
-| Question | Attendu | Observé | Éléments attendus trouvés |
+| Métrique | Local | API | API + prompt corrigé |
 |---|---|---|---|
-| q01 jazz vendredi 11 décembre | réponse | réponse | 100 % |
-| q02 exposition photo | réponse | réponse | 25 % |
-| q03 cirque en décembre | réponse | refus | 0 % |
-| q04 marché de Noël | réponse | réponse | 67 % |
-| q05 escape game enfants | réponse | réponse | 67 % |
-| q06 Casse-noisette (date, prix) | réponse | refus partiel | 33 % |
-| q07 street art gratuit | réponse | réponse | 100 % |
-| q08 brocante ce week-end | réponse | réponse | 33 % |
-| q09 danse avec enfants | réponse | réponse | 0 % |
-| q10 Taylor Swift | refus | refus | - |
-| q11 festivals à Marseille | refus | hors sujet | - |
-| q12 capitale de l'Australie | hors sujet | hors sujet | - |
-| q13 question confuse | recadrage | refus + suggestion | - |
+| Comportement correct (13 questions) | 76,9 % (10/13) | 84,6 % (11/13) | **100 % (13/13)** |
+| Taux de réponse sur les questions qui ont une réponse | 77,8 % (7/9) | 100 % (9/9) | 100 % (9/9) |
+| Cas limites bien gérés | 75 % (3/4) | 50 % (2/4) | **100 % (4/4)** |
+| Éléments attendus présents dans la réponse | 47,2 % | 43,5 % | 43,5 % |
+| Éléments attendus présents dans le contexte | 50,9 % | 50,9 % | 50,9 % |
+| Similarité sémantique réponse / référence | 0,65 | 0,68 | 0,69 |
+| F1 lexical | 0,28 | 0,32 | 0,32 |
+| Latence médiane | 106 s | 1,0 s | **1,0 s** |
+| Ragas faithfulness | - | 0,91 | 0,86 |
+| Ragas answer relevancy | - | 0,83 | 0,73 |
+| Ragas context precision | - | 0,51 | 0,48 |
+| Ragas context recall | - | 0,34 | 0,34 |
+
+Ce qu'on en retient :
+- **La latence est divisée par cent.** C'est le changement le plus visible
+  pour un utilisateur : on passe de près de deux minutes à une seconde.
+- **Le comportement s'améliore nettement**, surtout après la correction du
+  prompt : plus aucun refus injustifié, et les quatre cas limites sont bien
+  traités.
+- **La couverture du contexte ne bouge pas du tout** : 50,9 % dans les trois
+  cas. C'est normal, on n'a pas touché à la recherche. Ragas dit la même chose
+  avec un context recall de 0,34. C'est maintenant le principal point faible.
+- **Deux scores Ragas baissent après la correction du prompt** (faithfulness
+  0,91 vers 0,86, answer relevancy 0,83 vers 0,73). Le nouveau prompt pousse
+  le modèle à ajouter des phrases qui ne viennent pas du contexte (« la base
+  ne couvre que Paris », « peux-tu préciser... »), ce qui peut expliquer une
+  partie de la baisse. Avec 9 questions notées, ça peut aussi être du bruit.
+  On n'a pas assez de passages pour trancher.
+- Le rappel des éléments attendus dans la réponse baisse un peu par rapport au
+  local (47,2 % contre 43,5 %). Mistral Small propose souvent d'autres
+  événements pertinents que ceux de la référence, ce que cette mesure ne
+  récompense pas.
+
+Détail par question (passage « API + prompt corrigé ») :
+
+| Question | Attendu | Local | API + prompt corrigé | Éléments attendus trouvés |
+|---|---|---|---|---|
+| q01 jazz vendredi 11 décembre | réponse | réponse | réponse | 100 % |
+| q02 exposition photo | réponse | réponse | réponse | 25 % |
+| q03 cirque en décembre | réponse | refus | réponse | 0 % |
+| q04 marché de Noël | réponse | réponse | réponse | 67 % |
+| q05 escape game enfants | réponse | réponse | réponse | 67 % |
+| q06 Casse-noisette (date, prix) | réponse | refus partiel | réponse sans le prix | 33 % |
+| q07 street art gratuit | réponse | réponse | réponse | 67 % |
+| q08 brocante ce week-end | réponse | réponse | réponse | 33 % |
+| q09 danse avec enfants | réponse | réponse | réponse | 0 % |
+| q10 Taylor Swift | refus | refus | refus | - |
+| q11 festivals à Marseille | refus | hors sujet | refus + « la base ne couvre que Paris » | - |
+| q12 capitale de l'Australie | hors sujet | hors sujet | hors sujet | - |
+| q13 question confuse | recadrage | refus + suggestion | refus + demande de précision | - |
 
 **Analyse qualitative.**
 
 Bonnes réponses :
-- *q01* : « Jazzmazz : Naïssam Jalal en concert » (20h, Centre Culturel Arménien)
-  et « Laura Buenrostro Latin jazz » (21h, Le Melville, 10 euros) : les deux
-  concerts du jour, avec les bons horaires et le bon tarif pour le second.
-- *q07* : les deux expositions de street art gratuites de référence, avec dates et lieux.
-- *q12* et *q10* : refus nets, sans invention.
-- Aucune des 13 réponses ne cite un événement absent du contexte : le prompt
-  anti-hallucination tient.
+- *q01* : les deux concerts du jour, « Jazzmazz : Naïssam Jalal en concert »
+  (20h, Centre Culturel Arménien) et « Laura Buenrostro Latin jazz » (21h,
+  Le Melville, 10 euros), avec leurs liens.
+- *q03* : le modèle local refusait. Mistral Small propose « Fanfare » au
+  Cirque Électrique, un vrai spectacle de cirque en décembre, même si ce n'est
+  pas celui de la référence.
+- *q11* : « Je n'ai pas trouvé d'événement correspondant... La base ne couvre
+  que Paris et ses environs. » C'est exactement ce qu'on attend.
+- *q10* et *q12* : refus nets, sans invention.
+- Aucune réponse ne cite un événement absent du contexte.
 
 Mauvaises réponses et causes :
-- *q03 (cirque)* : erreur de recherche. Le mot « décembre » attire les
-  événements de Noël ; aucun spectacle de cirque attendu n'est dans le contexte
-  (couverture 0 %), le modèle refuse donc à juste titre compte tenu de ce qu'il voit.
-- *q06 (Casse-noisette)* : bonne date (jusqu'au 2 janvier 2027) mais le modèle
-  affirme ne pas connaître le prix alors que « De 45 à 75 euros » figure dans le
-  contexte : erreur de lecture du petit modèle, trop prudent.
-- *q11 (Marseille)* : le modèle applique le gabarit « hors sujet » au lieu de
-  dire que la ville n'est pas couverte.
-- *q09 (danse)* : des spectacles de danse pertinents sont proposés, mais pas
-  ceux de la référence, et le modèle se trompe sur une date (« déjà terminé »).
-- *q02, q08* : réponses justes mais incomplètes (2 événements sur 4 attendus).
+- *q03 et q09* : 0 % d'éléments attendus. Les événements de la référence ne
+  sont pas dans le contexte, le modèle fait avec ce qu'il a. C'est un problème
+  de recherche, pas de génération.
+- *q06 (Casse-noisette)* : les bonnes dates, mais « le tarif n'est pas précisé »
+  alors que la base indique « De 45 à 75 euros ». Le modèle local faisait la
+  même erreur. Comme deux modèles différents la font, le passage qui contient
+  le prix n'arrive probablement pas dans le contexte.
+- *q13* : la demande de précision est là, mais le modèle parle de « ce soir,
+  samedi 13 décembre » alors qu'on est le vendredi 11. L'évaluation automatique
+  compte la réponse comme correcte, un humain ne le ferait pas.
+- *q08* : un seul événement proposé, alors que la référence en cite plusieurs.
 
 **Erreurs fréquentes et limites identifiées.**
-1. Couverture du retriever : 51 % seulement des éléments attendus sont dans le
-   contexte. C'est le premier facteur limitant, avant le LLM.
-2. Prudence excessive du modèle 3B : refus ou « tarif non précisé » alors que
-   l'information est présente.
-3. Raisonnement temporel fragile (« ce week-end », « déjà terminé »).
-4. Mise en forme Markdown malgré la consigne de texte simple.
-5. Latence de 1 à 4 minutes sur ce matériel.
+1. Couverture de la recherche : à peine la moitié des éléments attendus
+   arrivent dans le contexte. C'est le premier facteur limitant.
+2. Dates relatives (« demain », « ce week-end ») encore mal gérées.
+3. Réponses parfois incomplètes : un ou deux événements quand il en existe plus.
+4. Évaluation sur 13 questions seulement : les pourcentages bougent beaucoup
+   dès qu'une question change de résultat.
 
 ## 8. Recommandations et perspectives
 
