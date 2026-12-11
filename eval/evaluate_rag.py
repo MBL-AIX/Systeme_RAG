@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     try:
         from src.vectorstore.build_index import get_embeddings
 
-        semantic_similarity(rows, get_embeddings(settings.mistral_api_key, settings.embed_model))
+        semantic_similarity(rows, get_embeddings(settings))
     except Exception as exc:
         logger.warning("Similarite semantique indisponible : %s", exc)
 

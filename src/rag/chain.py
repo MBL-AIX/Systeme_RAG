@@ -162,20 +162,37 @@ class RAGAssistant:
         }
 
 
-def build_llm(api_key: str, model: str, temperature: float = 0.2):
-    from langchain_mistralai import ChatMistralAI
+def build_llm(settings, temperature: float = 0.2):
+    """LLM selon le fournisseur configure (LLM_PROVIDER)."""
+    if settings.llm_provider == "mistral":
+        from langchain_mistralai import ChatMistralAI
 
-    if not api_key:
-        raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
-    return ChatMistralAI(model=model, api_key=api_key, temperature=temperature, max_retries=4, timeout=60)
+        if not settings.mistral_api_key:
+            raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
+        return ChatMistralAI(
+            model=settings.llm_model, api_key=settings.mistral_api_key, temperature=temperature, max_retries=4, timeout=60
+        )
+
+    from langchain_ollama import ChatOllama
+
+    # num_ctx couvre le prompt systeme et 5 evenements ; num_predict borne la
+    # duree de generation sur CPU.
+    return ChatOllama(
+        model=settings.llm_model,
+        base_url=settings.ollama_base_url,
+        temperature=temperature,
+        num_ctx=4096,
+        num_predict=450,
+        keep_alive="30m",
+    )
 
 
 def build_assistant(settings, index_dir: Path, index_name: str = "events") -> RAGAssistant:
     from src.vectorstore.build_index import get_embeddings, load_vectorstore
 
-    embeddings = get_embeddings(settings.mistral_api_key, settings.embed_model)
+    embeddings = get_embeddings(settings)
     store = load_vectorstore(index_dir, embeddings, index_name)
-    llm = build_llm(settings.mistral_api_key, settings.llm_model)
+    llm = build_llm(settings)
     logger.info("Assistant pret : %d vecteurs, modele %s", store.index.ntotal, settings.llm_model)
     return RAGAssistant(store, llm, top_k=settings.top_k, city=settings.city, model_name=settings.llm_model)
 
