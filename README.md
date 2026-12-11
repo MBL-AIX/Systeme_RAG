@@ -2,15 +2,20 @@
 
 POC d'un chatbot qui recommande des événements culturels à Paris en s'appuyant
 sur les données réelles de l'agenda Open Agenda « Que faire à Paris ».
-Les descriptions d'événements sont vectorisées avec `mistral-embed`, indexées
-dans FAISS, puis interrogées par une chaîne LangChain qui fait générer la
-réponse par un modèle Mistral. Le tout est exposé par une API FastAPI
-conteneurisée.
+Les descriptions d'événements sont vectorisées, indexées dans FAISS, puis
+interrogées par une chaîne LangChain qui fait générer la réponse par un modèle
+Mistral. Le tout est exposé par une API FastAPI conteneurisée.
+
+Par défaut, tout tourne en local et gratuitement : génération avec
+**Ministral 3 (3B)**, le modèle open source de Mistral, servi par Ollama, et
+embeddings multilingues calculés sur CPU avec fastembed. L'API Mistral
+(`mistral-embed`, `open-mistral-nemo`) reste utilisable en changeant deux
+variables, pour qui dispose d'un abonnement.
 
 ```
-Open Agenda --> ingestion --> nettoyage --> chunks --> mistral-embed --> FAISS
+Open Agenda --> ingestion --> nettoyage --> chunks --> embeddings --> FAISS
                                                                           |
-utilisateur --> POST /ask --> retriever (top-k) --> prompt + Mistral --> réponse + sources
+utilisateur --> POST /ask --> retriever (top-k) --> prompt + Ministral --> réponse + sources
 ```
 
 Documentation détaillée : [rapport technique](docs/rapport_technique.md) et
@@ -18,10 +23,11 @@ Documentation détaillée : [rapport technique](docs/rapport_technique.md) et
 
 ## Installation
 
-Prérequis : Python 3.12, une clé API Mistral (plan « Experiment » gratuit
-suffisant) et une clé Open Agenda.
+Prérequis : Python 3.12, une clé Open Agenda (gratuite) et
+[Ollama](https://ollama.com) pour la génération locale.
 
 ```bash
+ollama pull ministral-3:3b         # environ 3 Go, une seule fois
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
@@ -32,12 +38,14 @@ Variables principales du `.env` :
 
 | Variable | Rôle | Valeur par défaut |
 |---|---|---|
-| `MISTRAL_API_KEY` | embeddings et génération | - |
 | `OPENAGENDA_API_KEY` | lecture de l'agenda | - |
 | `OPENAGENDA_AGENDA_UID` | agenda ciblé | `648405` (Que faire à Paris) |
-| `MISTRAL_LLM_MODEL` | modèle de génération | `open-mistral-nemo` |
-| `MISTRAL_EMBED_MODEL` | modèle d'embedding | `mistral-embed` |
-| `CHUNK_SIZE` / `CHUNK_OVERLAP` | découpage | `800` / `120` |
+| `LLM_PROVIDER` | `ollama` (local) ou `mistral` (API) | `ollama` |
+| `OLLAMA_MODEL` | modèle de génération local | `ministral-3:3b` |
+| `EMBED_PROVIDER` | `local` (fastembed) ou `mistral` (API) | `local` |
+| `LOCAL_EMBED_MODEL` | modèle d'embedding local | `paraphrase-multilingual-MiniLM-L12-v2` |
+| `MISTRAL_API_KEY` | seulement si un fournisseur vaut `mistral` | - |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | découpage | `450` / `80` en local |
 | `RETRIEVER_TOP_K` | événements passés au LLM | `5` |
 | `MAX_EVENTS` | limite d'ingestion (0 = tout) | `0` |
 | `ADMIN_TOKEN` | protège `/rebuild` si défini | vide |
@@ -71,6 +79,8 @@ docker compose up --build
 
 Le dossier `data/` est monté dans le conteneur : un index construit sur l'hôte
 est directement utilisé, et un `/rebuild` lancé dans le conteneur persiste.
+Ollama tourne sur la machine hôte ; le conteneur le joint via
+`host.docker.internal`.
 
 ## Endpoints
 
@@ -97,7 +107,7 @@ print(r.json()["answer"])
 
 Codes d'erreur : `422` question invalide (vide, trop courte, plus de 500
 caractères, `top_k` hors de 1-10), `503` index non chargé, `502` erreur du
-service Mistral, `409` reconstruction déjà en cours, `401` jeton d'administration
+modèle de génération, `409` reconstruction déjà en cours, `401` jeton d'administration
 invalide. Plus d'exemples dans [docs/exemples_api.md](docs/exemples_api.md).
 
 Démonstration en trois questions contre l'API lancée :
@@ -110,7 +120,7 @@ python -m scripts.demo_queries
 
 ```bash
 pytest -m "not integration"     # tests unitaires, sans réseau ni clé
-pytest -m integration           # bout en bout sur l'index réel (clé Mistral requise)
+pytest -m integration           # bout en bout sur l'index réel (Ollama lancé)
 python -m eval.evaluate_rag     # évaluation sur le jeu de test annoté
 ```
 
@@ -125,7 +135,7 @@ api/                 API FastAPI (main.py, schemas.py)
 src/
   config.py          lecture du .env, chemins de données
   ingestion/         client Open Agenda, nettoyage des événements
-  vectorstore/       chunking, embeddings Mistral, index FAISS
+  vectorstore/       chunking, embeddings (local ou Mistral), index FAISS
   rag/               chaîne LangChain (retriever + prompt + LLM)
 scripts/             pipeline complet, démo, recherche d'agenda
 eval/                jeu de test annoté, script d'évaluation, résultats
