@@ -21,6 +21,7 @@ data/index/*
 
 # Modeles d'embedding telecharges localement
 models/
+data/models/
 
 # Support de soutenance genere localement
 docs/presentation.pptx

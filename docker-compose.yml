@@ -9,8 +9,13 @@ services:
       - .env
     environment:
       DATA_DIR: /app/data
-    # L'index et les donnees restent sur l'hote : l'image reste legere et
-    # un /rebuild dans le conteneur persiste apres redemarrage.
+      MODELS_DIR: /app/data/models
+      # Ollama tourne sur la machine hote ; le conteneur le joint par cette adresse.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # L'index, les donnees et le modele d'embedding restent sur l'hote : l'image
+    # reste legere et un /rebuild dans le conteneur persiste apres redemarrage.
     volumes:
       - ./data:/app/data
     restart: unless-stopped
