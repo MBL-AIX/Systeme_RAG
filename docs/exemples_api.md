@@ -74,8 +74,8 @@ curl -X POST http://localhost:8000/rebuild \
   -d '{"refresh_data": true}'
 ```
 
-La reconstruction est synchrone (plusieurs minutes pour l'agenda complet à
-cause du débit limité de l'API d'embedding). Un second appel pendant une
+La reconstruction est synchrone : environ 30 minutes pour l'agenda complet
+avec les embeddings calculés sur CPU. Un second appel pendant une
 reconstruction renvoie `409`. L'assistant est rechargé automatiquement à la fin.
 
 ## Client Python

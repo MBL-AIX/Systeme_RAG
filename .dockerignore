@@ -10,9 +10,5 @@ __pycache__
 data
 docs
 tests
-_bmad
-_bmad-output
-.claude
-context.md
 *.log
 models

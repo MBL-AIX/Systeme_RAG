@@ -31,10 +31,3 @@ scripts/build_slides.py
 .DS_Store
 .vscode/
 *.log
-
-# Outillage local
-_bmad/
-_bmad-output/
-.claude/
-context.md
-contexte.md
