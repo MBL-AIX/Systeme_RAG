@@ -1,4 +1,4 @@
-"""Chaine RAG : recherche FAISS -> prompt contraint -> LLM Mistral.
+"""Chaine RAG : recherche hybride (FAISS + BM25) -> prompt contraint -> LLM Mistral.
 
 Le prompt limite le modele au contexte recupere pour reduire les
 hallucinations, et prevoit des reponses types pour les questions sans
@@ -8,7 +8,9 @@ reponse, hors sujet ou incomprehensibles.
 from __future__ import annotations
 
 import logging
+import re
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,12 +34,25 @@ Règles :
 4. Si la question est incompréhensible, demande poliment de la reformuler.
 5. Pour chaque événement recommandé, donne le titre exact, les dates, le lieu et le tarif s'il est connu. Propose au maximum 5 événements, les plus pertinents d'abord.
 6. Tiens compte de la date du jour : ne recommande pas un événement déjà terminé.
-7. Réponds en français, de façon concise et chaleureuse."""
+7. Réponds en français, de façon concise et chaleureuse, en texte simple : pas d'emoji, pas de mise en forme Markdown."""
 
 HUMAN_PROMPT = """CONTEXTE :
 {context}
 
 QUESTION : {question}"""
+
+
+RRF_K = 60
+_STOPWORDS = set(
+    "le la les un une des de du d l et a au aux en dans sur pour par avec ce cet cette ces est sont "
+    "qui que quoi quel quels quelle quelles ou y il elle on vous nous je tu ne pas plus voir paris".split()
+)
+
+
+def tokenize(text: str) -> list[str]:
+    """Tokens sans accents ni mots vides, pour la recherche par mots-cles."""
+    text = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode("ascii")
+    return [t for t in re.findall(r"[a-z0-9]+", text) if len(t) > 1 and t not in _STOPWORDS]
 
 
 class InvalidQuestionError(ValueError):
@@ -97,6 +112,45 @@ class RAGAssistant:
         self.model_name = model_name
         self.now_fn = now_fn
         self.chain = build_prompt() | llm | StrOutputParser()
+        self._bm25 = None
+        self._bm25_docs: list[Document] = []
+
+    def _bm25_index(self):
+        """Index BM25 construit une fois sur les chunks du docstore FAISS.
+
+        Le modele d'embedding local capte mal les noms propres et les dates
+        ("Naissam Jalal", "vendredi 11 decembre") : la recherche par mots-cles
+        compense cette faiblesse."""
+        if self._bm25 is None:
+            docstore = getattr(getattr(self.vectorstore, "docstore", None), "_dict", None)
+            if not docstore:
+                self._bm25 = False
+            else:
+                from rank_bm25 import BM25Okapi
+
+                self._bm25_docs = list(docstore.values())
+                self._bm25 = BM25Okapi([tokenize(d.page_content) for d in self._bm25_docs])
+        return self._bm25 or None
+
+    def _candidates(self, question: str, n: int) -> list[Document]:
+        """Fusionne les classements FAISS et BM25 par Reciprocal Rank Fusion."""
+        rankings = [[doc for doc, _ in self.vectorstore.similarity_search_with_score(question, k=n)]]
+        bm25 = self._bm25_index()
+        query_tokens = tokenize(question)
+        if bm25 is not None and query_tokens:
+            scores = bm25.get_scores(query_tokens)
+            best = sorted(range(len(scores)), key=scores.__getitem__, reverse=True)[:n]
+            rankings.append([self._bm25_docs[i] for i in best if scores[i] > 0])
+
+        fused: dict[tuple, float] = {}
+        docs: dict[tuple, Document] = {}
+        for ranking in rankings:
+            for rank, doc in enumerate(ranking):
+                key = (doc.metadata.get("uid", id(doc)), doc.metadata.get("chunk_id", 0))
+                fused[key] = fused.get(key, 0.0) + 1.0 / (RRF_K + rank + 1)
+                docs[key] = doc
+        ordered = sorted(fused, key=fused.get, reverse=True)
+        return [(docs[key], fused[key]) for key in ordered]
 
     def retrieve(self, question: str, top_k: int | None = None) -> list[tuple[Document, float]]:
         """Renvoie au plus top_k evenements distincts encore d'actualite.
@@ -105,11 +159,10 @@ class RAGAssistant:
         puis on ne garde que le meilleur par evenement, pour diversifier les propositions.
         """
         k = top_k or self.top_k
-        candidates = self.vectorstore.similarity_search_with_score(question, k=k * 4)
         now = self.now_fn()
         selected: list[tuple[Document, float]] = []
         seen: set[str] = set()
-        for doc, score in candidates:
+        for doc, score in self._candidates(question, k * 4):
             uid = str(doc.metadata.get("uid", id(doc)))
             if uid in seen:
                 continue
@@ -152,7 +205,7 @@ class RAGAssistant:
                     "location": doc.metadata.get("location_name"),
                     "city": doc.metadata.get("city"),
                     "url": doc.metadata.get("url"),
-                    "distance": round(score, 4),
+                    "score": round(score, 4),
                 }
                 for doc, score in hits
             ],
@@ -207,4 +260,4 @@ if __name__ == "__main__":
     result = build_assistant(get_settings(), INDEX_DIR, INDEX_NAME).ask(question)
     print(result["answer"])
     for source in result["sources"]:
-        print("-", source["title"], "|", source["date_range"], "|", source["distance"])
+        print("-", source["title"], "|", source["date_range"], "|", source["score"])

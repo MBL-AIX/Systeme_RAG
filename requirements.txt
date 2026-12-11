@@ -8,6 +8,7 @@ mistralai==1.2.3
 # --- Execution locale gratuite ---
 langchain-ollama==0.2.3
 fastembed==0.9.1
+rank-bm25==0.2.2
 
 # --- Données / prétraitement ---
 requests==2.32.3
