@@ -52,11 +52,13 @@ Résultat : `data/processed/events_clean.json`.
 
 `src/vectorstore/build_index.py` :
 
-1. découpe les textes longs en morceaux (« chunks ») d'environ 800 caractères
-   avec 120 caractères de recouvrement, pour que chaque morceau reste précis ;
+1. découpe les textes longs en morceaux (« chunks ») d'environ 450 caractères
+   avec 80 caractères de recouvrement, pour que chaque morceau reste précis ;
    les morceaux de suite reçoivent un rappel du titre, des dates et du lieu ;
-2. transforme chaque morceau en vecteur de 1 024 nombres avec `mistral-embed` :
-   deux textes de sens proche donnent des vecteurs proches ;
+2. transforme chaque morceau en vecteur de 384 nombres avec un modèle
+   multilingue exécuté sur le processeur (fastembed) : deux textes de sens
+   proche donnent des vecteurs proches. L'API `mistral-embed` (1 024
+   dimensions) peut le remplacer via `EMBED_PROVIDER=mistral` ;
 3. range ces vecteurs dans un index FAISS, sauvegardé dans `data/index/`.
 
 ## Étape 5 - Répondre aux questions
@@ -68,7 +70,14 @@ Résultat : `data/processed/events_clean.json`.
 3. les 5 meilleurs événements sont insérés dans un prompt qui impose de
    répondre uniquement à partir de ce contexte, de dire clairement quand rien
    ne correspond et de refuser les questions hors sujet ;
-4. le modèle Mistral rédige la réponse.
+4. Ministral 3 (3B), le modèle open source de Mistral exécuté en local par
+   Ollama, rédige la réponse. L'API Mistral peut le remplacer via
+   `LLM_PROVIDER=mistral`.
+
+Pourquoi en local ? Depuis fin 2026, le plan gratuit de Mistral ne donne plus
+accès à l'API. Exécuter le modèle open source de Mistral sur la machine garde
+le POC gratuit, sans dépendance réseau pendant la démo, et sans envoyer de
+données à un tiers.
 
 ## Étape 6 - Exposer une API
 
@@ -82,8 +91,8 @@ générée automatiquement sur `/docs`.
 - **Tests unitaires** (`tests/`) : chaque brique est testée sans réseau grâce à
   des simulations (API Open Agenda, embeddings, LLM). Ils tournent en quelques
   secondes et à chaque push via GitHub Actions.
-- **Tests d'intégration** : vérifient la chaîne complète avec les vraies API
-  quand une clé est disponible.
+- **Tests d'intégration** : vérifient la chaîne complète sur l'index réel
+  quand il est construit et qu'Ollama tourne.
 
 ## Étape 8 - Évaluer la qualité
 
@@ -107,6 +116,7 @@ Une seule commande suffit : `docker compose up --build`.
 
 | Objectif | Commande |
 |---|---|
+| installer le modèle | `ollama pull ministral-3:3b` |
 | tout reconstruire | `python -m scripts.run_pipeline` |
 | lancer l'API | `uvicorn api.main:app` |
 | démo | `python -m scripts.demo_queries` |
