@@ -1,7 +1,5 @@
 # Environnements virtuels
 envp7/
-.venv/
-venv/
 __pycache__/
 *.pyc
 .pytest_cache/
