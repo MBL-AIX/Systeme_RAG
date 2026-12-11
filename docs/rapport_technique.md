@@ -510,34 +510,54 @@ Mauvaises réponses et causes :
   traçable, reconstruction complète en une commande ou un appel `/rebuild`.
 - La recherche hybride retrouve les noms propres et les dates précises que la
   recherche vectorielle seule manquait.
-- Pas d'événement inventé sur le jeu de test, refus corrects pour un artiste
-  absent et pour une question hors sujet.
+- Pas d'événement inventé sur le jeu de test. Avec l'API Mistral et le prompt
+  corrigé, les 13 questions reçoivent le bon type de réponse, y compris les
+  quatre cas limites.
+- Réponse en une seconde environ avec l'API, pour un coût de l'ordre d'un
+  dixième de centime par question.
 - API robuste (validation, codes d'erreur explicites, mode dégradé sans
   index), documentée par Swagger et testée automatiquement.
-- Solution entièrement gratuite, conteneurisée, qui fonctionne sans internet
-  une fois les données téléchargées.
+- Deux modes interchangeables par une seule variable : l'API Mistral pour la
+  rapidité, Ollama en local pour travailler gratuitement et sans internet.
+  La recherche reste locale dans les deux cas.
 
 **Limites du POC.**
-- Performance : 106 secondes de latence médiane sur un portable de 2014 sans
-  GPU, ce qui est acceptable pour une démo mais pas pour un service public.
+- Recherche : c'est le point faible. À peine la moitié des éléments attendus
+  arrivent dans le contexte (50,9 %, context recall Ragas de 0,34), et ce
+  chiffre n'a pas bougé en changeant de modèle. Un meilleur LLM ne compense
+  pas un passage qui ne lui est jamais donné.
+- Dépendance à l'API : sans internet ou sans crédits, il faut repasser en
+  local, où la réponse prend près de deux minutes sur notre portable de 2014
+  sans GPU.
+- Dates relatives : « demain » ou « ce week-end » sont encore parfois mal
+  interprétés.
+- Évaluation : 13 questions, c'est peu. Une seule question qui change de
+  résultat fait varier les pourcentages de plusieurs points, et les scores
+  Ragas d'un passage à l'autre aussi.
 - Volumétrie : 2 557 événements d'un seul agenda ; la reconstruction complète
   prend une demi-heure sur CPU.
 - Couverture : Paris et proche banlieue uniquement ; pas de filtre structuré
   par date, prix ou arrondissement : la sélection temporelle repose sur le LLM.
-- Qualité : petit modèle d'embedding (384 dimensions, 128 tokens) et petit LLM (3B).
+- Qualité : petit modèle d'embedding (384 dimensions, 128 tokens), qui limite
+  la recherche.
 - Fraîcheur : l'index n'est mis à jour que par un appel à `/rebuild`.
 
 **Améliorations possibles.**
+En priorité, ce qui touche à la recherche, puisque c'est là que se trouve la
+marge de progrès :
 - Ajout de filtres structurés extraits de la question (dates, gratuit,
   arrondissement, public) appliqués sur les métadonnées avant la recherche.
 - Amélioration du retriever : modèle d'embedding plus riche (`mistral-embed`,
   `multilingual-e5-large`) et reranker (cross-encoder) sur les 20 premiers chunks.
-- Passage à un LLM plus grand (Ministral 8B sur GPU, ou API Mistral avec
-  abonnement), activable par configuration.
+Ensuite :
+- Agrandir le jeu de test (une cinquantaine de questions) et lancer plusieurs
+  passages Ragas pour avoir des scores plus stables.
+- Calculer les dates relatives dans le code (« demain » devient une date
+  précise) avant de les passer au modèle.
 - Mise à jour incrémentale de l'index (seulement les événements modifiés,
   champ `updatedAt`) planifiée chaque nuit.
 - Passage en production via : image Docker publiée dans un registre,
-  déploiement sur un service managé avec GPU pour le LLM, `/rebuild` en tâche
+  déploiement sur un service managé (le LLM restant appelé via l'API), `/rebuild` en tâche
   de fond (file de messages), authentification et limitation de débit sur
   `/ask`, journalisation des questions pour enrichir le jeu de test, suivi des
   métriques d'évaluation dans la CI.
@@ -639,15 +659,17 @@ INFO Embeddings : lot 50/53
 }
 ```
 
-Évaluation :
+Évaluation avec l'API Mistral et le prompt corrigé (une question toutes les
+deux à trois secondes, pause de 1,5 s comprise) :
 
 ```
-INFO q01 -> answer
-INFO q02 -> answer
-INFO q03 -> no_answer
+14:29:23 INFO Assistant pret : 13440 vecteurs, modele mistral-small-latest
+14:29:28 INFO q01 -> answer
+14:29:30 INFO q02 -> answer
 ...
-INFO q12 -> off_topic
-INFO q13 -> no_answer
+14:29:53 INFO q11 -> no_answer
+14:29:55 INFO q12 -> off_topic
+14:29:57 INFO q13 -> no_answer
 ```
 
 ### Exemple de réponse JSON de l'API
@@ -658,6 +680,6 @@ Voir section 6. Réponse d'une question hors sujet (q12) :
 {
   "question": "Quelle est la capitale de l'Australie ?",
   "answer": "Je suis l'assistant culturel de Puls-Events : je réponds uniquement aux questions sur les événements culturels.",
-  "model": "ministral-3:3b"
+  "model": "mistral-small-latest"
 }
 ```
