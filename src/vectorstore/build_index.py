@@ -84,12 +84,20 @@ def batched(items: list[Any], size: int) -> Iterator[list[Any]]:
         yield items[start : start + size]
 
 
-def get_embeddings(api_key: str, model: str = "mistral-embed"):
-    from langchain_mistralai import MistralAIEmbeddings
+def get_embeddings(settings):
+    """Modele d'embedding selon le fournisseur configure (EMBED_PROVIDER)."""
+    if settings.embed_provider == "mistral":
+        from langchain_mistralai import MistralAIEmbeddings
 
-    if not api_key:
-        raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
-    return MistralAIEmbeddings(model=model, api_key=api_key)
+        if not settings.mistral_api_key:
+            raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
+        return MistralAIEmbeddings(model=settings.embed_model, api_key=settings.mistral_api_key)
+
+    from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
+
+    from src.config import MODELS_DIR
+
+    return FastEmbedEmbeddings(model_name=settings.embed_model, cache_dir=str(MODELS_DIR), batch_size=64)
 
 
 @retry(reraise=True, stop=stop_after_attempt(6), wait=wait_exponential(multiplier=2, min=2, max=60))
@@ -103,8 +111,8 @@ def embed_documents(
     batch_size: int = EMBED_BATCH_SIZE,
     pause_seconds: float = 1.1,
 ) -> list[list[float]]:
-    """Embeddings par lots ; la pause entre lots respecte la limite de debit
-    du palier gratuit Mistral (environ une requete par seconde)."""
+    """Embeddings par lots ; avec l'API Mistral, la pause entre lots respecte
+    la limite de debit (environ une requete par seconde)."""
     vectors: list[list[float]] = []
     batches = list(batched([d.page_content for d in documents], batch_size))
     for number, texts in enumerate(batches, start=1):
@@ -171,9 +179,15 @@ def rebuild_index(settings, events_path: Path, index_dir: Path, metadata_path: P
     documents = build_documents(events, settings.chunk_size, settings.chunk_overlap)
     logger.info("%d evenements -> %d chunks", len(events), len(documents))
 
-    embeddings = get_embeddings(settings.mistral_api_key, settings.embed_model)
+    embeddings = get_embeddings(settings)
     started = time.perf_counter()
-    vectors = embed_documents(embeddings, documents)
+    remote = settings.embed_provider == "mistral"
+    vectors = embed_documents(
+        embeddings,
+        documents,
+        batch_size=EMBED_BATCH_SIZE if remote else 256,
+        pause_seconds=1.1 if remote else 0,
+    )
     store = build_vectorstore(documents, embeddings, vectors)
     save_vectorstore(store, index_dir, index_name)
 
@@ -181,6 +195,7 @@ def rebuild_index(settings, events_path: Path, index_dir: Path, metadata_path: P
         metadata_path,
         n_events=len(events),
         n_chunks=len(documents),
+        embedding_provider=settings.embed_provider,
         embedding_model=settings.embed_model,
         embedding_dim=len(vectors[0]),
         chunk_size=settings.chunk_size,
