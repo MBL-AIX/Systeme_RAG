@@ -13,7 +13,7 @@ class FakeAssistant:
         return {
             "question": question,
             "answer": "Le concert Jazz au parc a lieu le 20 décembre.",
-            "sources": [{"uid": "1", "title": "Jazz au parc", "distance": 0.42}],
+            "sources": [{"uid": "1", "title": "Jazz au parc", "score": 0.42}],
             "contexts": ["Titre : Jazz au parc"],
             "model": "fake-model",
             "latency_ms": 12,

@@ -33,7 +33,7 @@ class Source(BaseModel):
     location: str | None = None
     city: str | None = None
     url: str | None = None
-    distance: float = Field(..., description="Distance L2 dans l'index FAISS (plus petit = plus proche).")
+    score: float = Field(..., description="Score de pertinence issu de la fusion FAISS + BM25 (plus grand = plus pertinent).")
 
 
 class AskResponse(BaseModel):

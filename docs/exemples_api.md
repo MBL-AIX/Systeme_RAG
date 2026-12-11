@@ -50,7 +50,7 @@ Réponse :
 |---|---|
 | `question` | question nettoyée |
 | `answer` | réponse générée |
-| `sources` | événements utilisés : `uid`, `title`, `date_range`, `location`, `city`, `url`, `distance` |
+| `sources` | événements utilisés : `uid`, `title`, `date_range`, `location`, `city`, `url`, `score` (pertinence) |
 | `model` | modèle de génération |
 | `latency_ms` | temps de traitement |
 
