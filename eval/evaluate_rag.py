@@ -162,11 +162,13 @@ def semantic_similarity(rows: list[dict[str, Any]], embeddings) -> None:
 
 
 def run_ragas(rows: list[dict[str, Any]], settings) -> dict[str, Any]:
-    from langchain_mistralai import ChatMistralAI, MistralAIEmbeddings
+    from langchain_mistralai import ChatMistralAI
     from ragas import EvaluationDataset, RunConfig, evaluate
     from ragas.embeddings import LangchainEmbeddingsWrapper
     from ragas.llms import LangchainLLMWrapper
     from ragas.metrics import Faithfulness, LLMContextPrecisionWithReference, LLMContextRecall, ResponseRelevancy
+
+    from src.vectorstore.build_index import get_embeddings
 
     answerable = [r for r in rows if r["expected_behavior"] == "answer" and r["contexts"]]
     dataset = EvaluationDataset.from_list(
@@ -183,7 +185,9 @@ def run_ragas(rows: list[dict[str, Any]], settings) -> dict[str, Any]:
     llm = LangchainLLMWrapper(
         ChatMistralAI(model=settings.llm_model, api_key=settings.mistral_api_key, temperature=0, max_retries=6, timeout=120)
     )
-    embeddings = LangchainEmbeddingsWrapper(MistralAIEmbeddings(model=settings.embed_model, api_key=settings.mistral_api_key))
+    # Meme modele d'embedding que l'index : avec EMBED_PROVIDER=local, embed_model
+    # designe un modele fastembed que l'API Mistral ne connait pas.
+    embeddings = LangchainEmbeddingsWrapper(get_embeddings(settings))
     result = evaluate(
         dataset,
         metrics=[Faithfulness(), ResponseRelevancy(strictness=1), LLMContextPrecisionWithReference(), LLMContextRecall()],
