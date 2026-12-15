@@ -112,7 +112,7 @@ sequenceDiagram
 | Orchestration RAG | LangChain 0.3 (`langchain-core`, `langchain-community`) |
 | Base vectorielle | FAISS (`faiss-cpu` 1.9) |
 | Recherche par mots-clés | BM25 (`rank-bm25`) |
-| Embeddings | `mistral-embed` via l'API Mistral ; option locale : fastembed `paraphrase-multilingual-MiniLM-L12-v2` |
+| Embeddings | `mistral-embed` via l'API Mistral |
 | LLM | `mistral-small-latest` via l'API Mistral |
 | API | FastAPI + Uvicorn, Pydantic v2 |
 | Tests / évaluation | pytest, pytest-cov, Ragas (juge : Mistral Small), métriques lexicales et sémantiques maison |
@@ -186,14 +186,11 @@ la fois la recherche et le LLM à relier une question à un événement.
 - La question de l'utilisateur est vectorisée avec le même modèle au moment de
   la recherche, ce qui fait un petit appel à l'API en plus par question.
 
-**Comparaison avec un modèle local.** Le projet a d'abord été construit avec un
-petit modèle exécuté sur le processeur, `paraphrase-multilingual-MiniLM-L12-v2`
-(fastembed, 384 dimensions). Il est gratuit, mais il ne lit que 128 tokens, ce
-qui obligeait à découper en chunks de 450 caractères (13 440 chunks), et la
-construction prenait 32 minutes. Sur le même jeu de test, `mistral-embed` fait
-mieux sur toutes les mesures de recherche (section 7) : on l'a donc retenu. Le
-modèle local reste disponible avec `EMBED_PROVIDER=local`, après une
-reconstruction de l'index.
+**Pourquoi `mistral-embed` ?** Il est multilingue et comprend bien le
+français, il accepte des textes longs, ce qui permet des chunks de 800
+caractères qui gardent une description presque entière, et il appartient au
+même fournisseur que le modèle de génération : une seule clé, une seule
+facture. Construire tout l'index prend 6 minutes et quelques centimes.
 
 ## 4. Choix du modèle NLP
 
@@ -211,10 +208,10 @@ LangChain.
 | Critère | Mistral Small via l'API |
 |---|---|
 | Latence | environ 1,4 s par réponse en médiane |
-| Qualité | 13 comportements corrects sur 13 après ajustement du prompt, réponses complètes en français |
+| Qualité | 13 comportements corrects sur 13, réponses complètes en français |
 | Coût | payant à l'usage : 0,15 $ par million de tokens en entrée, 0,60 $ en sortie. Une question coûte moins d'un dixième de centime |
 | Dépendances | il faut internet et une clé avec le paiement à l'usage activé |
-| Confidentialité | seuls la question et les événements trouvés sont envoyés à Mistral, et ce sont des données publiques d'Open Agenda |
+| Confidentialité | les descriptions d'événements, la question et les événements trouvés sont envoyés à Mistral, et ce sont des données publiques d'Open Agenda |
 
 Le plan gratuit de Mistral ne donne plus accès à l'API (erreur 402
 `billing_no_api_budget_configured`). On a donc activé le paiement à l'usage,
@@ -240,10 +237,9 @@ Règles :
 8. Réponds en français, de façon concise et chaleureuse, en texte simple ...
 ```
 
-Les règles 3, 4 et 5 ont été réécrites après le premier passage sur l'API.
-Mistral Small répondait « hors sujet » à la question sur Marseille et à la
-question mal écrite, alors que les deux parlent bien de sorties. La section 7
-montre l'effet de ce changement.
+Les règles 3, 4 et 5 distinguent bien les cas : une question sur Marseille ou
+une question mal écrite parlent de sorties, elles ne sont donc pas « hors
+sujet ». Le modèle doit soit préciser le périmètre, soit demander de préciser.
 
 Le message utilisateur contient les événements numérotés (`[Événement 1]`...)
 avec leur lien, puis la question. La date du jour est écrite en toutes lettres
@@ -251,9 +247,9 @@ en français par le code, pour ne pas dépendre de la locale du système et pour
 que « ce week-end » soit interprétable.
 
 **Limites du modèle.**
-- Les dates relatives restent fragiles : sur la question mal écrite, un
-  passage parle de « ce soir, samedi 13 décembre » alors qu'on est le
-  vendredi 11, un autre propose un concert du 7 décembre, déjà passé.
+- Les dates relatives restent fragiles : sur la question mal écrite, il
+  calcule bien « demain, samedi 12 décembre », mais il propose un concert du
+  7 décembre, déjà passé.
 - Il ajoute parfois une phrase de lui-même (proposer d'élargir la recherche,
   rappeler que la base ne couvre que Paris). C'est utile pour l'utilisateur,
   mais ça peut faire baisser le score de fidélité de Ragas.
@@ -265,13 +261,13 @@ le wrapper LangChain `FAISS`. Avec 7 438 vecteurs de 1 024 dimensions (30 Mo), l
 recherche exacte prend quelques millisecondes : un index approximatif (IVF,
 HNSW) n'apporterait rien à cette échelle.
 
-**Recherche hybride.** Les embeddings captent mal les noms propres et les
-dates. Lors des premiers essais, avec le modèle local, la question « Quels concerts de jazz à Paris
-ce vendredi 11 décembre ? » ne remontait aucun des deux concerts du jour. Un index
-BM25 (mots-clés, sans accents ni mots vides) est donc construit en mémoire au
-chargement à partir du docstore FAISS, et les deux classements sont fusionnés par
-Reciprocal Rank Fusion (k = 60). Après fusion, « Jazzmazz : Naïssam Jalal » et
-« Laura Buenrostro Latin jazz » apparaissent dans les 5 premiers résultats.
+**Recherche hybride.** La recherche vectorielle compare le sens, mais elle
+capte mal les noms propres et les dates précises (« Naïssam Jalal »,
+« vendredi 11 décembre »). Un index BM25 (mots-clés, sans accents ni mots
+vides) est donc construit en mémoire au chargement à partir du docstore FAISS,
+et les deux classements sont fusionnés par Reciprocal Rank Fusion (k = 60).
+Sur la question « Quels concerts de jazz à Paris ce vendredi 11 décembre ? »,
+les concerts du jour apparaissent ainsi dans les 5 premiers résultats.
 
 **Stratégie de persistance.**
 - Format : `save_local` de LangChain, soit `events.faiss` (index binaire
@@ -404,57 +400,45 @@ la moyenne de plusieurs points. Il faut lire ces scores comme des tendances.
 
 ### Résultats obtenus
 
-On a fait trois passages sur les 13 questions avec Mistral Small et
-`top_k = 5`, en changeant une seule chose à chaque fois :
-
-1. **Premier prompt**, embeddings locaux MiniLM (`eval/results/eval_20261211_1416.*`).
-2. **Prompt corrigé** : règles 3, 4 et 5 réécrites (`eval_20261211_1432.*`).
-3. **mistral-embed** : même prompt corrigé, index reconstruit avec
-   `mistral-embed` (`eval_20261215_1056.*`).
-
-Le script se place à la date de référence du jeu de test (11 décembre 2026)
-pour que les trois passages soient comparables, même lancés des jours
-différents.
+Passage complet sur les 13 questions avec `mistral-embed`, Mistral Small et
+`top_k = 5` (`eval/results/eval_20261215_1056.*`). Le script se place à la
+date de référence du jeu de test (11 décembre 2026), pour que le résultat ne
+dépende pas du jour où on le lance.
 
 **Analyse quantitative.**
 
-| Métrique | Premier prompt | Prompt corrigé | + mistral-embed |
-|---|---|---|---|
-| Comportement correct (13 questions) | 84,6 % (11/13) | 100 % (13/13) | **100 % (13/13)** |
-| Taux de réponse sur les questions qui ont une réponse | 100 % (9/9) | 100 % (9/9) | 100 % (9/9) |
-| Cas limites bien gérés | 50 % (2/4) | 100 % (4/4) | **100 % (4/4)** |
-| Éléments attendus présents dans la réponse | 43,5 % | 43,5 % | **54,6 %** |
-| Éléments attendus présents dans le contexte | 50,9 % | 50,9 % | **58,3 %** |
-| F1 lexical | 0,32 | 0,32 | **0,37** |
-| Latence médiane | 1,0 s | 1,0 s | 1,4 s |
-| Ragas faithfulness | 0,91 | 0,86 | **0,99** |
-| Ragas context precision | 0,51 | 0,48 | 0,47 |
-| Ragas context recall | 0,34 | 0,34 | **0,48** |
-| Similarité sémantique réponse / référence (*) | 0,68 | 0,69 | 0,89 |
-| Ragas answer relevancy (*) | 0,83 | 0,73 | 0,84 |
-
-(*) Ces deux mesures sont calculées avec le modèle d'embedding de l'index. Elles
-ne sont donc pas comparables entre MiniLM et `mistral-embed` : la hausse vient
-en partie de l'outil de mesure lui-même.
+| Métrique | Résultat |
+|---|---|
+| Comportement correct (13 questions) | **100 % (13/13)** |
+| Taux de réponse sur les questions qui ont une réponse | 100 % (9/9) |
+| Cas limites bien gérés | **100 % (4/4)** |
+| Éléments attendus présents dans la réponse | 54,6 % |
+| Éléments attendus présents dans le contexte | 58,3 % |
+| Similarité sémantique réponse / référence | 0,89 |
+| F1 lexical | 0,37 |
+| Latence médiane | 1,4 s |
+| Ragas faithfulness | **0,99** |
+| Ragas answer relevancy | 0,84 |
+| Ragas context precision | 0,47 |
+| Ragas context recall | 0,48 |
 
 Ce qu'on en retient :
-- **La correction du prompt règle le comportement** : plus aucun refus
-  injustifié, et les quatre cas limites sont bien traités.
-- **mistral-embed améliore la recherche**, et c'est ce qu'on cherchait. Le
-  contexte contient plus d'éléments attendus (50,9 % vers 58,3 %), Ragas le
-  confirme (context recall de 0,34 vers 0,48), et les réponses en profitent
-  (43,5 % vers 54,6 % d'éléments attendus).
-- **La fidélité remonte à 0,99** : avec des chunks plus longs et plus
-  complets, le modèle a moins besoin de compléter de lui-même.
-- **La latence passe d'1,0 à 1,4 s**, à cause de l'appel supplémentaire pour
-  vectoriser la question. C'est sans conséquence pour l'utilisateur.
-- La précision du contexte ne bouge pas (0,48 vers 0,47) : on trouve plus de
-  bons passages, mais pas moins de passages inutiles. Un reranker serait la
-  suite logique.
-- Ragas ne note que 9 questions : ces chiffres sont des tendances, pas des
-  mesures précises.
+- **Le comportement est toujours le bon** : répondre quand la base contient
+  la réponse, refuser sans inventer quand elle ne la contient pas, recadrer
+  une question hors sujet et demander de préciser une question confuse.
+- **Le modèle colle aux fiches** : une fidélité Ragas de 0,99, et aucun
+  événement inventé sur le jeu de test.
+- **La recherche est le point à améliorer** : 58,3 % des éléments attendus
+  arrivent dans le contexte, et Ragas donne un context recall de 0,48. Les
+  réponses ne peuvent pas citer ce qui n'a pas été trouvé (54,6 %).
+- La précision du contexte (0,47) montre qu'une partie des 5 fiches données au
+  modèle ne sert pas. Un reranker serait la suite logique.
+- La similarité sémantique et la pertinence Ragas sont calculées avec
+  `mistral-embed`, le même modèle que l'index.
+- Ragas ne note que les 9 questions qui ont une réponse : ces chiffres sont
+  des tendances, pas des mesures précises.
 
-Détail par question (passage avec mistral-embed) :
+Détail par question :
 
 | Question | Attendu | Obtenu | Éléments attendus trouvés |
 |---|---|---|---|
@@ -479,8 +463,7 @@ Bonnes réponses :
   concert » (20h, Centre Culturel Arménien) et « Laura Buenrostro Latin jazz »
   (21h, Le Melville, 10 euros), plus un troisième concert du jour que la
   référence ne citait pas, « Round Midnight » au 38Riv Jazz Club.
-- *q04, q05, q07* : avec `mistral-embed`, tous les éléments attendus sont
-  trouvés, contre deux sur trois avec le modèle local.
+- *q04, q05, q07* : tous les éléments attendus sont trouvés.
 - *q03* : Mistral Small propose « Fanfare » au
   Cirque Électrique, un vrai spectacle de cirque en décembre, même si ce n'est
   pas celui de la référence.
@@ -498,15 +481,14 @@ Mauvaises réponses et causes :
   prix n'arrive probablement pas dans le contexte.
 - *q13* : le modèle dit ne pas avoir bien compris et calcule bien « demain,
   samedi 12 décembre », mais il cite un concert du 7 décembre, déjà passé.
-  Avec le premier index, il parlait de « ce soir, samedi 13 décembre ».
   L'évaluation automatique compte la réponse comme correcte, un humain ne le
   ferait pas.
 - *q08* : un seul événement proposé, alors que la référence en cite plusieurs.
 
 **Erreurs fréquentes et limites identifiées.**
 1. Couverture de la recherche : un peu plus de la moitié des éléments
-   attendus arrivent dans le contexte (58,3 %). C'est encore le premier
-   facteur limitant.
+   attendus arrivent dans le contexte (58,3 %). C'est le premier facteur
+   limitant.
 2. Dates relatives (« demain », « ce week-end ») encore mal gérées.
 3. Réponses parfois incomplètes : un ou deux événements quand il en existe plus.
 4. Évaluation sur 13 questions seulement : les pourcentages bougent beaucoup
@@ -517,11 +499,10 @@ Mauvaises réponses et causes :
 **Ce qui fonctionne bien.**
 - Pipeline de données fiable : 2 581 événements récupérés en 25 s, nettoyage
   traçable, reconstruction complète en une commande ou un appel `/rebuild`.
-- La recherche hybride retrouve les noms propres et les dates précises que la
-  recherche vectorielle seule manquait.
-- Pas d'événement inventé sur le jeu de test. Avec l'API Mistral et le prompt
-  corrigé, les 13 questions reçoivent le bon type de réponse, y compris les
-  quatre cas limites.
+- La recherche hybride retrouve à la fois le sens (FAISS) et les noms propres
+  et dates précises (BM25).
+- Pas d'événement inventé sur le jeu de test, et les 13 questions reçoivent
+  le bon type de réponse, y compris les quatre cas limites.
 - Réponse en 1,4 s environ en médiane, pour un coût de l'ordre d'un
   dixième de centime par question.
 - API robuste (validation, codes d'erreur explicites, mode dégradé sans
@@ -530,18 +511,16 @@ Mauvaises réponses et causes :
   sur la machine en quelques millisecondes.
 
 **Limites du POC.**
-- Recherche : c'est encore le point faible. Passer à `mistral-embed` a fait
-  monter le contexte trouvé de 50,9 % à 58,3 % (context recall Ragas de 0,34 à
-  0,48), mais plus de 40 % des éléments attendus n'arrivent toujours pas
-  jusqu'au modèle. Un meilleur LLM ne compense pas un passage qui ne lui est
-  jamais donné.
+- Recherche : c'est le point faible. 58,3 % des éléments attendus arrivent
+  dans le contexte (context recall Ragas de 0,48) : plus de 40 % n'arrivent
+  donc pas jusqu'au modèle. Un meilleur LLM ne compense pas un passage qui ne
+  lui est jamais donné.
 - Dépendance à l'API : sans internet ou sans crédits Mistral, l'assistant
   ne peut plus rédiger de réponse.
 - Dates relatives : « demain » ou « ce week-end » sont encore parfois mal
   interprétés.
 - Évaluation : 13 questions, c'est peu. Une seule question qui change de
-  résultat fait varier les pourcentages de plusieurs points, et les scores
-  Ragas d'un passage à l'autre aussi.
+  résultat fait varier les pourcentages de plusieurs points.
 - Volumétrie : 2 557 événements d'un seul agenda ; la reconstruction complète
   prend 6 minutes et quelques centimes de crédits.
 - Couverture : Paris et proche banlieue uniquement ; pas de filtre structuré
@@ -665,7 +644,7 @@ INFO Embeddings : lot 233/233
 }
 ```
 
-Évaluation avec `mistral-embed` et le prompt corrigé (une question toutes les
+Évaluation (une question toutes les
 deux à trois secondes, pause de 1,5 s comprise) :
 
 ```

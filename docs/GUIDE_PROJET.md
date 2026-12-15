@@ -57,9 +57,7 @@ Résultat : `data/processed/events_clean.json`.
    les morceaux de suite reçoivent un rappel du titre, des dates et du lieu ;
 2. transforme chaque morceau en vecteur de 1 024 nombres avec `mistral-embed`,
    via l'API Mistral : deux textes de sens proche donnent des vecteurs proches.
-   Ça prend 6 minutes pour les 7 438 morceaux. On a d'abord utilisé un petit
-   modèle sur le processeur (fastembed, `EMBED_PROVIDER=local`), mais
-   `mistral-embed` trouve nettement plus de bons passages ;
+   Ça prend 6 minutes pour les 7 438 morceaux ;
 3. range ces vecteurs dans un index FAISS, sauvegardé dans `data/index/`.
 
 ## Étape 5 - Répondre aux questions
