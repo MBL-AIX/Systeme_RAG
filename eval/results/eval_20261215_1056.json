@@ -1,0 +1,460 @@
+{
+  "generated_at": "2026-12-15T09:56:01+00:00",
+  "reference_date": "2026-12-11",
+  "llm_model": "mistral-small-latest",
+  "embedding_model": "mistral-embed",
+  "summary": {
+    "n_questions": 13,
+    "behavior_accuracy": 1.0,
+    "answer_rate_on_answerable": 1.0,
+    "edge_case_accuracy": 1.0,
+    "answer_keyword_recall": 0.5463,
+    "context_keyword_recall": 0.5833,
+    "token_f1": 0.3701,
+    "latency_ms_median": 1378,
+    "semantic_similarity": 0.8861
+  },
+  "ragas": {
+    "means": {
+      "faithfulness": 0.9921,
+      "answer_relevancy": 0.8407,
+      "llm_context_precision_with_reference": 0.4667,
+      "context_recall": 0.4815
+    },
+    "per_question": {
+      "Quels concerts de jazz ont lieu à Paris ce vendredi 11 décembre ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9078,
+        "llm_context_precision_with_reference": 0.5,
+        "context_recall": 0.5
+      },
+      "Je cherche une exposition de photographie à voir à Paris en ce moment.": {
+        "faithfulness": 0.9286,
+        "answer_relevancy": 0.8576,
+        "llm_context_precision_with_reference": 0.0,
+        "context_recall": 0.0
+      },
+      "Quel spectacle de cirque voir en décembre ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7915,
+        "llm_context_precision_with_reference": 0.0,
+        "context_recall": 0.0
+      },
+      "Où trouver un marché de Noël à Paris ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8546,
+        "llm_context_precision_with_reference": 0.5,
+        "context_recall": 1.0
+      },
+      "Une idée d'escape game pour des enfants ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8614,
+        "llm_context_precision_with_reference": 0.7,
+        "context_recall": 1.0
+      },
+      "Quand se joue Casse-noisette au Théâtre Le 13e Art et combien coûtent les places ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8828,
+        "llm_context_precision_with_reference": 1.0,
+        "context_recall": 0.5
+      },
+      "Y a-t-il des expositions de street art gratuites ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8499,
+        "llm_context_precision_with_reference": 0.5,
+        "context_recall": 1.0
+      },
+      "Je veux chiner ce week-end : des brocantes ou ventes vintage ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7366,
+        "llm_context_precision_with_reference": 1.0,
+        "context_recall": 0.3333
+      },
+      "Un spectacle de danse à voir avec des enfants ?": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8239,
+        "llm_context_precision_with_reference": 0.0,
+        "context_recall": 0.0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "category": "recommandation",
+      "question": "Quels concerts de jazz ont lieu à Paris ce vendredi 11 décembre ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 1.0,
+      "context_keyword_recall": 1.0,
+      "token_f1": 0.4364,
+      "answer": "Voici les concerts de jazz à Paris ce vendredi 11 décembre 2026 :\n\nROUND MIDNIGHT — A Tribute to the Film en concert au 38Riv J\nVendredi 11 décembre à 19h30 et 21h30\nLieu : 38Riv Jazz Club, 38, rue de Rivoli, 75004 Paris\nTarifs : 26€ à 29€ en ligne, 29€ à 32€ sur place\n\nJazzmazz : Naïssam Jalal en concert\nVendredi 11 décembre à 20h00\nLieu : Centre Culturel Arménien Alex Manoogian, Paris\nTarif : non précisé\n\nLaura Buenrostro Latin jazz\nVendredi 11 décembre à 21h00\nLieu : Le Melville, 28 Rue Jean Mermoz, 75008 Paris\nTarif : 10 euros",
+      "ground_truth": "Le vendredi 11 décembre, on peut écouter Naïssam Jalal au Centre Culturel Arménien Alex Manoogian (118 rue de Courcelles) à 20h dans le cadre de Jazzmazz (16 € plein tarif, 12 € réduit), ou Laura Buenrostro Latin jazz au Melville (28 rue Jean Mermoz) à 21h pour 10 euros.",
+      "sources": [
+        "ROUND MIDNIGHT — A Tribute to the Film en concert au 38Riv J",
+        "Jazzmazz : Naïssam Jalal en concert",
+        "Jazz de Noël",
+        "Laura Buenrostro Latin jazz",
+        "TANA JAZZ NIGHT / Jam session Jazz"
+      ],
+      "contexts": [
+        "Titre : ROUND MIDNIGHT — A Tribute to the Film en concert au 38Riv J\nDates : Vendredi 11 décembre, 19h30, 21h30 (du 2026-12-11 au 2026-12-11)\nLieu : 38Riv Jazz Club, 38, rue de Rivoli, 75004, Paris, Paris\nCategories : Concert, Tout public\nConditions / tarif : Payant — Tarif en ligne : 26€ à 29€ Tarif sur place : 29€ à 32€\nResume : Jazz — Plongez dans l'univers envoûtant de \"Round Midnight\" avec un concert hommage qui célèbre la magie du bebop et l'intensité du jazz à travers des performances émouvantes.",
+        "Titre : Jazzmazz : Naïssam Jalal en concert | Vendredi 11 décembre, 20h00 | Centre Culturel Arménien Alex Manoogian (suite)\nFlûtiste, compositrice et improvisatrice franco-syrienne, Naïssam Jalal développe un univers musical singulier, à la croisée du jazz contemporain, des traditions arabes et des musiques du monde.\n\nDe Paris à Damas, en passant par Le Caire, son parcours nourrit une musique libre et profondément expressive, où la flûte traversière et le nay dialoguent avec les rythmes et les sonorités d'ailleurs.\n\nRendez-vous au Centre culturel arménien de Paris pour découvrir cette artiste dans l'atmosphère chaleureuse et intimiste des concerts Jazzmazz.\n\nLe centre et son bar ouvrent dès 19h30 : l'occasion de découvrir des vins arméniens et quelques spécialités avant le concert.",
+        "Titre : Jazz de Noël\nDates : Vendredi 18 décembre, 20h30 (du 2026-12-18 au 2026-12-18)\nLieu : Conservatoire Municipal Charles Munch, 7, rue Duranti, 75011, Paris, Paris\nCategories : Concert, Conférence, Tout public\nConditions / tarif : Gratuit — Entrée libre dans la limite des places disponibles\nResume : Venez partager avec nous la magie d'un Noël plein de swing et d'un hiver étincelant de notes bleues !\nDescription : CHRISTMAS JAZZ !\n\nDes étoiles jazz plein les yeux, des flocons de notes bleues…! Venez partager la magie d'un Noël étincelant de swing et la beauté de l'hiver lors de ce concert revigorant et joyeux proposé par les élèves de la classe de jazz vocal de Virginie Capizzi, de la Filière voix et de l'atelier de Stéphane Audard du CMA11.",
+        "Titre : Laura Buenrostro Latin jazz\nDates : Vendredi 11 décembre, 21h00 (du 2026-12-11 au 2026-12-11)\nLieu : Le Melville, 28 Rue Jean Mermoz, 75008, Paris, Paris\nCategories : Concert, Tout public\nConditions / tarif : Payant — 10 euros.\nResume : Latin Jazz Brésilien.\nDescription : Laura Buenrostro fait voyager le Melville entre Brésil et jazz latin.\n\nChanteuse de Latin Jazz installée à Paris, Laura Buenrostro tisse depuis plusieurs années un univers élégant où se rencontrent les grandes traditions musicales d’Amérique latine et l’improvisation jazz.",
+        "Titre : TANA JAZZ NIGHT / Jam session Jazz | Samedi 19 décembre, 22h30 | JASS CLUB PARIS (suite)\n———\n\nPoint de rencontre essentiel entre artistes émergents et confirmés, la jam session est un moment de partage où naissent les groupes de demain. Une émulsion artistique à vivre dans la salle ou sur scène !\n\n// Piano à queue, contrebasse & batterie sur place"
+      ],
+      "latency_ms": 3073,
+      "semantic_similarity": 0.9037
+    },
+    {
+      "id": "q02",
+      "category": "recommandation",
+      "question": "Je cherche une exposition de photographie à voir à Paris en ce moment.",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 0.25,
+      "context_keyword_recall": 0.25,
+      "token_f1": 0.2105,
+      "answer": "Voici 3 expositions de photographie à Paris en ce moment :\n\nExposition « Remember me » à la Bourse de Commerce\nMercredi 16 décembre, à 14h15\nBourse du commerce, 2 place de Viarmes, 75002 Paris\nTarif : 22€\n\nExposition photo « Métamorphoses silencieuses - Infiniment petit »\nDu 16 décembre 2026 au 31 janvier 2027\nMaison Paris Nature, Pavillons 1 et 2 du Parc Floral de Paris, route de la Pyramide, 75012 Paris\nTarif : Gratuit\n\nDes photographies aux Archives : pour quoi faire ?\nDu 30 novembre au 23 décembre 2026\nHall des Archives de Paris, 18 boulevard Sérurier, 75019 Paris\nTarif : Gratuit",
+      "ground_truth": "Plusieurs expositions photo sont en cours : « Robert Capa. Photographe de guerre » au Musée de la Libération de Paris jusqu'au 20 décembre (0 à 11 euros), « Girls. Adolescence, mode, rébellion » au Grand Palais du 9 décembre 2026 au 21 mars 2027, Sanlé Sory « Jour et Nuit » à A galerie jusqu'au 19 décembre (gratuit) ou les photographies japonaises de la BnF jusqu'au 31 janvier 2027.",
+      "sources": [
+        "Des photographies aux Archives : pour quoi faire ?",
+        "Exposition « Remember me » à la Bourse de Commerce",
+        "Lorsque le reflet me rend mon image — Exposition photo",
+        "Exposition photo « Métamorphoses silencieuses - Infiniment petit »",
+        "À L'instant T. Serge Najjar"
+      ],
+      "contexts": [
+        "Titre : Des photographies aux Archives : pour quoi faire ?\nDates : 30 novembre - 23 décembre (du 2026-11-30 au 2026-12-23)\nLieu : Hall des Archives de Paris, 18 boulevard Sérurier, 75019, Paris, Paris\nCategories : Expo, Photo, Jeunes, Adultes\nConditions / tarif : Gratuit\nResume : Exposition gratuite présentée aux Archives de Paris dans le cadre du bicentenaire de la photographie\nDescription : En 2026, la photographie fête ses 200 ans. Pour commémorer ce bicentenaire, les Archives de Paris s'inscrivent dans le programme des célébrations nationales, et proposent, du 17 septembre au 23 décembre 2026, une exposition présentant les différents usages des photographies (XIXe\\-XXIe siècles) qu'elles conservent.",
+        "Titre : Exposition « Remember me » à la Bourse de Commerce\nDates : Mercredi 16 décembre, 14h15 (du 2026-12-16 au 2026-12-16)\nLieu : Bourse du commerce, 2 place de Viarmes, 75002, Paris, Paris\nCategories : Expo, Photo, Jeunes, Adultes\nConditions / tarif : Payant — Tarif : 22€\nResume : Une grande exposition collective de photos à découvrir à l'occasion du bicentenaire de l'art de la photographie.",
+        "Titre : Lorsque le reflet me rend mon image — Exposition photo | 1 mars - 2 mai 2027 | Hôtel Les Deux Girafes (suite)\nAvec « Lorsque le reflet me rend mon image », le photographe réunit les différentes expressions d’une même fascination : la capacité du reflet à transformer ce que nous croyons connaître.\n\nInformations pratiques\n\nExposition du lundi 1er mars au dimanche 2 mai 2027 inclus.\nOuverture le 1er mars de 18 h 00 à 21 h 00, puis tous les jours de 11 h 00 à 21 h 00, sans relâche.\n\nVernissage le jeudi 4 mars 2027, de 18 h 30 à 21 h 00, en présence du photographe et ouvert à toutes et à tous.\n\nHôtel Les Deux Girafes\n23 passage Beslay, 75011 Paris.",
+        "Titre : Exposition photo « Métamorphoses silencieuses - Infiniment petit »\nDates : 16 décembre 2026 - 31 janvier 2027 (du 2026-12-16 au 2027-01-31)\nLieu : Maison Paris Nature, Pavillons 1 et 2 du Parc Floral de Paris, route de la Pyramide, 75012, Paris, Paris\nCategories : Expo, Loisirs, Photo, Tout public\nConditions / tarif : Gratuit\nResume : La photographe Charlotte Schousboe, travaille autour du vivant, des fruits et des légumes, et de leurs transformations lentes – parfois sur plusieurs mois. À travers ces matières du quotidien, elle…\nDescription : ## Venez (re)découvrir l'exposition du moment à la Maison Paris Nature\n\n« Dans un monde qui change et s’agite, je cherche la magie là où elle reste discrète. »\n\nTout a commencé au fond de mon frigo, avec un légume tristement oublié.",
+        "Titre : À L'instant T. Serge Najjar | 31 octobre - 19 décembre | Galerie Lahumiere (suite)\nS’il ne photographie jamais une architecture finie, c’est qu’il cherche à saisir la possibilité d’une image contenue dans une architecture en construction. En un mot : créer plutôt que reproduire, même subjectivement. Ses photographies font ainsi surgir, dans des constructions ordinaires, des rapports de lignes, de plans, de couleurs et de proportions qui évoquent les recherches de l’art construit.\n\nLe travail de Serge Najjar suggère que ce qui est photographié n’avait peut-être jamais été véritablement vu ni remarqué. Il produit chez le spectateur une illusion, un renversement de sens, un dévoilement. La photographie confère au sujet une valeur qu’il ne semblait pas posséder avant sa prise de vue."
+      ],
+      "latency_ms": 1500,
+      "semantic_similarity": 0.8607
+    },
+    {
+      "id": "q03",
+      "category": "recommandation",
+      "question": "Quel spectacle de cirque voir en décembre ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 0.0,
+      "context_keyword_recall": 0.0,
+      "token_f1": 0.1273,
+      "answer": "Voici une sélection de spectacles de cirque à Paris en décembre 2026 :\n\nLe spectacle « Fanfare » au Cirque Électrique\nDates : 14 novembre - 27 décembre 2026\nLieu : Cirque Electrique, Place du Maquis du Vercors, 75020 Paris\nTarif : Plein 20 €, Réduit 15 €, Moins de 12 ans 10 €\n\nSpectacle gratuit de cirque : Wangari fait son cirque !\nVendredi 18 décembre 2026, 16h30\nLieu : Centre Paris Anim' Wangari Muta Maathai, Paris\nTarif : Gratuit\n\nGuinguette Circus\nSamedi 19 décembre 2026, 19h00\nLieu : Ferme Montsouris, 17 Vla Saint Jacques, 75014 Paris\nTarif : 10 € avec une boisson incluse",
+      "ground_truth": "Gravity & Other Myths se joue à La Villette du 2 au 26 décembre (10 à 28 euros) ; Humans 2.0, performance acrobatique, est au Théâtre Silvia Monfort du 9 au 20 décembre ; The Smallest Things de Marc Oosterhoff et Owen Winship est au Centre culturel suisse jusqu'au 12 décembre.",
+      "sources": [
+        "Spectacle gratuit de cirque : Wangari fait son cirque !",
+        "Le spectacle « Fanfare » au Cirque Électrique",
+        "Guinguette Circus",
+        "La Nuit Fauve : Réveillon 2027 au Cirque Electrique !",
+        "La vie de ma mère, un spectacle de cirque où tout peut arriver au Théâtre Silvia Monfort"
+      ],
+      "contexts": [
+        "Titre : Spectacle gratuit de cirque : Wangari fait son cirque ! | Vendredi 18 décembre, 16h30 | Centre Paris Anim' Wangari Muta Maathai (suite)\nUn événement entièrement GRATUIT pour toute la famille.\n\nAu programme :\n\nDès 16h30 et tout l’après-midi : dégustation de pop-corn et de chocolat chaud\n\n18h15 : Restitutions des ateliers de cirque du centre \\[COMPLET\\]\n\n19h15 : Boum Taka Toum – Spectacle de jonglage et percussion par Shahar Itzhaki\n\n19h40 : De nos braises – Danse inspirée du derviche et feu par le Collectif Georges Lakhdar\n\nRESERVATIONS pour les spectacles dès 19h15 indispensables via cpa.wangari@paris.ifac.asso.fr ou via le lien \"Réservations\"\n\nNous avons tellement hâte de vous retrouver cette année encore pour vivre ce moment magique avec vous !",
+        "Titre : Le spectacle « Fanfare » au Cirque Électrique\nDates : 14 novembre - 27 décembre (du 2026-11-14 au 2026-12-27)\nLieu : Cirque Electrique, Place du Maquis du Vercors, 75020, Paris, Paris\nCategories : Cirque, Humour, Spectacle musical, Enfants, Jeunes, Adultes\nConditions / tarif : Payant — Plein : 20 € Réduit : 15 € Moins de 12 ans : 10 € Représentations supplémentaires pour les scolaires.\nResume : « Fanfare (expérience) électrique » en met plein la vue à l'inégalable Cirque Électrique, du 13 novembre au 30 décembre. Un spectacle à partir de 3 ans !",
+        "Titre : Guinguette Circus\nDates : Samedi 19 décembre, 19h00 (du 2026-12-19 au 2026-12-19)\nLieu : Ferme Montsouris, 17 Vla Saint Jacques, 75014, Paris, Paris\nCategories : Cirque, Tout public\nConditions / tarif : Payant — 10€ avec une boisson incluse\nResume : Quand l’esprit guinguette rencontre les arts du cirque : une soirée festive entre musique, numéros circassiens et plaisirs à partager !\nDescription : La Ferme Montsouris se transforme en Guinguette Circus pour une soirée placée sous le signe du spectacle vivant et de la convivialité.\n\nInstallez-vous autour d’un verre et d’une planche à partager, profitez de la musique du DJ et laissez-vous surprendre par des numéros de cirque qui viendront ponctuer la soirée.",
+        "Titre : La Nuit Fauve : Réveillon 2027 au Cirque Electrique !\nDates : Jeudi 31 décembre, 19h00 (du 2026-12-31 au 2026-12-31)\nLieu : Cirque Electrique, Place du Maquis du Vercors, 75020, Paris, Paris\nCategories : Concert, Nuit, Spectacle musical, Tout public\nConditions / tarif : Payant — Tarif unique : 35 € Réservation obligatoire via la billetterie en ligne\nResume : La Nuit Fauve, ce sera un spectacle de cirque sous notre grand chapiteau, des lives et DJ sets dans tous nos espaces pour le passage en 2027 !\nDescription : Avec Corbeille Dallas, Maitre Mim's, Sector 4…\n\nLe line-up complet sera dévoilé très bientôt. Stay tuned !",
+        "Titre : La vie de ma mère, un spectacle de cirque où tout peut arriver au Théâtre Silvia Monfort\nDates : 8 - 16 janvier 2027 (du 2027-01-08 au 2027-01-16)\nLieu : Théâtre Silvia Monfort, 106 RUE BRANCION, 75015, Paris, Paris\nCategories : Cirque, Enfants, Jeunes, Adultes\nConditions / tarif : Payant — de 5€ à 28€\nResume : Habituée à se déplacer avec son chapiteau, la compagnie d’un Ours tente ici de faire rentrer son cirque sur une scène de théâtre. Sacré défi pour ces artistes dont l’ambition n’est autre que de…"
+      ],
+      "latency_ms": 1928,
+      "semantic_similarity": 0.7923
+    },
+    {
+      "id": "q04",
+      "category": "recommandation",
+      "question": "Où trouver un marché de Noël à Paris ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 1.0,
+      "context_keyword_recall": 1.0,
+      "token_f1": 0.3717,
+      "answer": "Voici 5 marchés de Noël à Paris encore disponibles :\n\nMarché de Noël Notre Dame\nDu 26 novembre au 27 décembre 2026\nSquare René Viviani, 2 rue du Fouarre, 75005 Paris\nGratuit\n\nMarché de Noël des Champs-Elysées\nDu 22 novembre 2026 au 4 janvier 2027\nParis (avenue des Champs-Elysées)\nGratuit\n\nMarché de Noël artisanal\nDu 9 au 12 décembre 2026\nM128 - Missions Etrangères de Paris, 128 rue du Bac, 75007 Paris\nGratuit\n\nMarché de Noël alsacien de la Gare de l'Est\nDu 2 au 18 décembre 2026\nParvis de la Gare de l'Est, Place du 11 Novembre 1918, 75010 Paris\nGratuit\n\n« Le Marché de Noël qui fait du bien » des Canaux\nDu 11 au 13 décembre 2026\nLes Canaux, 6 quai de la Seine, 75019 Paris\nGratuit",
+      "ground_truth": "Le Marché de Noël alsacien de la Gare de l'Est se tient sur le parvis de la gare du 2 au 18 décembre (gratuit) et le Marché de Noël des Champs-Élysées est ouvert du 22 novembre 2026 au 4 janvier 2027 (gratuit).",
+      "sources": [
+        "Marché de Noël Notre Dame",
+        "Marché de Noël des Champs-Elysées",
+        "Marché de Noël artisanal",
+        "Marché de Noël alsacien de la Gare de l'Est",
+        "« Le Marché de Noël qui fait du bien » des Canaux"
+      ],
+      "contexts": [
+        "Titre : Marché de Noël Notre Dame\nDates : 26 novembre - 27 décembre (du 2026-11-26 au 2026-12-27)\nLieu : Square René Viviani, 2 rue du Fouarre, 75005, Paris, Paris\nCategories : Atelier, Expo, Gourmand, Tout public\nConditions / tarif : Gratuit\nResume : Marché de Noël traditionnel avec exposants et artisans français.\nDescription : Le Noël des ateliers français s'installe à 2 pas de la Cathédrale Notre Dame.\n\nPour un Noël 100% français porté par 40 exposants sélectionnés.",
+        "Titre : Marché de Noël des Champs-Elysées\nDates : 22 novembre 2026 - 4 janvier 2027 (du 2026-11-22 au 2027-01-04)\nLieu : Paris, Paris, Paris\nCategories : Balade urbaine, Tout public\nConditions / tarif : Gratuit\nResume : Le marché de Noël des Champs-Élysées fait son grand retour à Paris du 22 novembre 2026 au 4 janvier 2027.\nDescription : Après près de dix ans d’absence, le bas de l'avenue des Champs-Elysées, entre la place de la Concorde et le rond-point des Champs-Élysées, accueille de nouveau un grand marché de Noël. Près de 200 chalets en bois priorisant circuits courts et \"Fabriqué à Paris\" seront ouverts tous les jours.\n\nDes animations égailleront également les lieux : parades costumées, spots photos, rencontre avec le Père Noël ou encore patinoire.",
+        "Titre : Marché de Noël artisanal\nDates : 9 - 12 décembre (du 2026-12-09 au 2026-12-12)\nLieu : M128 - Missions Etrangères de Paris, 128 rue du Bac, 75007, Paris, Paris\nCategories : Enfants, Solidarité, Tout public\nConditions / tarif : Gratuit\nResume : Fort du succès de l’an passé, retrouvez notre traditionnel marché de Noël pendant quatre jours. Soutenez les missions MEP en Thaïlande, en Inde, en Birmanie, en Corée du Sud et à Madagascar, mais…\nDescription : Artisanat malgache, khmer, thaï, indien, crèches, statues religieuses en bois, bijoux, peignes en corne de zébu, nappes de Noël, etc., vous attendent aux Missions Etrangères de Paris.\n\nCette année, treize associations et créateurs participent au marché de Noël :",
+        "Titre : Marché de Noël alsacien de la Gare de l'Est\nDates : 2 - 18 décembre (du 2026-12-02 au 2026-12-18)\nLieu : Parvis de la Gare de l'Est, Place du 11 Novembre 1918, 75010, Paris, Paris\nCategories : Balade urbaine, Gourmand, Tout public\nConditions / tarif : Gratuit\nResume : Le Marché de Noël Alsacien de la Gare de l'Est est le plus ancien marché alsacien hors de sa région, réputé pour sa convivialité et la haute qualité de ses produits.\nDescription : Thèmes et ambiance :\n- 100 % Terroir Alsacien : Installé sous un grand chapiteau chauffé pour faire face aux intempéries, ce marché réunit une quinzaine de producteurs et artisans venus directement d'Alsace.",
+        "Titre : « Le Marché de Noël qui fait du bien » des Canaux\nDates : 11 - 13 décembre (du 2026-12-11 au 2026-12-13)\nLieu : Les Canaux, Maison des économies solidaires et innovantes, 6 quai de la Seine, 75019, Paris, Paris\nCategories : Salon, Solidarité, Adultes\nConditions / tarif : Gratuit\nResume : Du 11 au 13 décembre 2026, l’association Les Canaux organise son « Marché de Noël qui fait du bien », un marché beau, durable et solidaire."
+      ],
+      "latency_ms": 2281,
+      "semantic_similarity": 0.9175
+    },
+    {
+      "id": "q05",
+      "category": "recommandation",
+      "question": "Une idée d'escape game pour des enfants ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 1.0,
+      "context_keyword_recall": 1.0,
+      "token_f1": 0.4211,
+      "answer": "Voici 3 idées d'escape games adaptés pour des enfants :\n\nEscape game : Tous contre Cornebidouille !\nMercredi 16 décembre de 16h à 17h ou samedi 19 décembre de 15h à 16h\nMédiathèque Marguerite Yourcenar, salle d’animation (niveau +1)\nGratuit sur inscription à partir du 16 novembre\n\nEscape game en plein air à Montmartre : La toile disparue\nFormule Famille (dès 7 ans) : disponible jusqu’au 30 novembre 2027\nDépart place Émile-Goudeau\nTarif : non précisé (à vérifier sur le lien)\nDurée : 1h15 à 1h30\n\nQJ fête ses 5 ans & «Quartier Libres» fête ses 10 ans\nVendredi 11 décembre de 19h30 à 21h30\nQJ - Quartier Jeunes, ensemble des salles\nGratuit",
+      "ground_truth": "L'escape game « Tous contre Cornebidouille ! » a lieu à la médiathèque Marguerite Yourcenar (41 rue d'Alleray, 15e) les 16 et 19 décembre, gratuit sur inscription. Il existe aussi l'escape game en plein air à Montmartre « La toile disparue », au départ de la place Émile-Goudeau (payant).",
+      "sources": [
+        "Escape game : Tous contre Cornebidouille !",
+        "Escape game",
+        "Escape game autour d'Agatha Christie",
+        "QJ fête ses 5 ans & «Quartier Libres» fête ses 10 ans",
+        "Escape game en plein air à Montmartre : La toile disparue"
+      ],
+      "contexts": [
+        "Titre : Escape game : Tous contre Cornebidouille ! | 16 et 19 décembre | Médiathèque Marguerite Yourcenar (suite)\nPas question de la laisser faire. Il va falloir, comme Pierre, être plus malins qu’elle et trouver sa formule magique, pour la retourner contre elle.\n\nCet escape game est prêté gracieusement par l'école des loisirs.\n\n**Mercredi 16 décembre de 16h à 17h\n**Samedi 19 décembre de 15h à 16h\nSalle d’animation (niveau +1)\nPour enfants de 6 à 11 ans\nSur inscription à partir du 16 novembre sur billetweb.fr/pro/agendayourcenar ou auprès des bibliothécaires",
+        "Titre : Escape game | Dimanche 4 avril 2027, 10h00 | Philharmonie de Paris (suite)\nDescription : Imaginé par Clément Lebrun en collaboration étroite avec les solistes de l’Ensemble intercontemporain, _Escape Cage_ est un authentique Escape Game, un véritable labyrinthe sonore et ludique, à travers différents espaces de la Philharmonie de Paris. Un jeu de pistes et d’épreuves mêlant écoute, hasard et temps qui passe, pour mieux goûter à la poésie de John Cage (1912-1992), artiste hors norme qui a bouleversé l’avant-garde artistique, bien au-delà de la musique. Une expérience inouïe et unique en son genre, ouverte aux petits comme aux grands, pour découvrir des méthodes de composition inattendues.",
+        "Titre : Escape game autour d'Agatha Christie\nDates : 15 et 22 janvier 2027 (du 2027-01-15 au 2027-01-22)\nLieu : Bibliothèque Andrée Chedid, 36, rue Emeriau, 75015, Paris, Paris\nCategories : Loisirs, Adultes\nConditions / tarif : Gratuit\nResume : Plongez dans l'univers d'Agatha Christie en participant à cet escape game animé par les bibliothécaires. Sur inscription à partir du 15 décembre, pour adultes et adolescents dès 14 ans\nDescription : Une spécialiste d'Agatha Christie disparaît mystérieusement à la bibliothèque. Vous devez mener l'enquête…\n\nVous pouvez vous inscrire à la séance du 15 janvier ou à celle du 22 janvier 2027 à 18h, au choix !\n\nSur inscription à partir du 15 décembre, pour adultes et adolescents dès 14 ans",
+        "Titre : QJ fête ses 5 ans & «Quartier Libres» fête ses 10 ans | Vendredi 11 décembre, 18h00 | QJ - Quartier Jeunes (suite)\n### 03\\. BIRTHDAYS PARTY – ESCAPE GAME IMMERSIF\n\n19h30 – 21h30 | Ensemble des salles de Quartier Jeunes\n\nEnvie de découvrir le lieu autrement ? Relevez les défis d'un escape game immersif à travers dix salles thématiques et partez à la découverte des neuf quartiers du réseau ainsi que du Café QJ.\n\nRencontrez les équipes qui accompagnent les jeunes au quotidien et découvrez les projets et les initiatives portés dans chaque quartier à travers un parcours ludique et fédérateur.\n\n### 04\\. SOIRÉE FESTIVE ET CONVIVIALE\n\n21h30 – 23h30 | Salle Galerie\n\nPour clôturer cette journée anniversaire, place à la fête ! Retrouvez un DJ set pour prolonger la soirée dans une ambiance festive et conviviale.",
+        "Titre : Escape game en plein air à Montmartre : La toile disparue | 2 décembre 2026 - 30 novembre 2027 | Place Émile-Goudeau (point de départ) (suite)\nVous jouez sur votre téléphone, en équipe, au départ de la place Émile-Goudeau. Le carnet de Léon vous guide d'étape en étape : à chaque lieu, une serrure à ouvrir (bille, cadenas, roue chiffrée, téléphone à cadran, souffle dans le micro…) et des voix qui racontent l'histoire. Trois indices par énigme, du coup de pouce à la solution : personne ne reste coincé.\n\nFormule Famille (dès 7 ans) : des énigmes guidées, à résoudre ensemble, 1 h 15 à 1 h 30. Formule Adultes (dès 14 ans) : moins de guidage, plus de déductions, 1 h 30 à 1 h 45. Le jeu existe en français et en anglais."
+      ],
+      "latency_ms": 1799,
+      "semantic_similarity": 0.9069
+    },
+    {
+      "id": "q06",
+      "category": "factuelle",
+      "question": "Quand se joue Casse-noisette au Théâtre Le 13e Art et combien coûtent les places ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 0.3333333333333333,
+      "context_keyword_recall": 0.6666666666666666,
+      "token_f1": 0.6111,
+      "answer": "Casse-noisette se joue au Théâtre Le 13e Art du 3 décembre 2026 au 2 janvier 2027. Le tarif n'est pas précisé dans le contexte.",
+      "ground_truth": "Casse-noisette est présenté au Théâtre Le 13e Art (30 avenue d'Italie, 13e) du 3 décembre 2026 au 2 janvier 2027, avec des places de 45 à 75 euros.",
+      "sources": [
+        "Casse-noisette",
+        "Casse-Noisette à 4 mains",
+        "Bonjour Quand Même - Haroun",
+        "Tosca",
+        "Bonnie & Clyde"
+      ],
+      "contexts": [
+        "Titre : Casse-noisette | 3 décembre 2026 - 2 janvier 2027 | Théâtre Le 13e Art (suite)\nC’est un véritable chef d’oeuvre musical et chorégraphique !\n\nLe soir de Noël, la petite Marie reçoit de son oncle un casse-noisette. La nuit, les jouets commencent à s’animer, à bouger, la petite fille est entrainée dans un tourbillon d’aventures extraordinaires. La magie de Noël, les costumes magnifiques, les chorégraphies variées, une véritable atmosphère des fêtes font de Casse-noisette un spectacle pour toute la famille. Un merveilleux ballet, une symphonie de beauté et de grâce !\n\nVenez découvrir ce conte de fée avec la musique sublime de Piotr Tchaïkovski.\n\nÀ voir absolument !\n\n« Une oeuvre mythique sublimée par les talents de cette compagnie déjà acclamée dans le monde entier » France Bleue",
+        "Titre : Casse-Noisette à 4 mains | Samedi 12 décembre, 17h00 | Conservatoire Municipal Frédéric Chopin (suite)\nTchaïkovsky - Casse-Noisette\n\nSaint-Saëns - Danse Macabre\n\nSaint-Saëns - Le Carnaval des animaux\n\nRonald Noerjadi et Jihye Lee, piano 4 mains",
+        "Titre : Bonjour Quand Même - Haroun | 7 décembre 2026 - 26 janvier 2027 | Théâtre Le 13e Art (suite)\nDans ce nouveau show, il s’attaque à nos angoisses, questionne notre complotisme collectif et se demande ce qui nous sépare d’un serial killer. Comme à son habitude, il aime explorer les méandres de nos idées noires pour mieux s’en détacher et en rire.\n\nIl y abordera des thèmes comme l’excès de divertissement, la phobie de l’infini ou encore la dérive de la gauche.\n\n\"Haroun décrypte l’époque avec flegme et philosophie\" Le Monde",
+        "Titre : Tosca\nDates : Mardi 2 février 2027, 20h00 (du 2027-02-02 au 2027-02-02)\nLieu : Théâtre Le 13e Art, 30, avenue d'Italie, 75013, Paris, Paris\nCategories : Spectacle musical, Enfants, Jeunes, Adultes\nConditions / tarif : Payant — De 27 à 46 euros.\nResume : En deux heures, passion, jalousie, haine, sadisme et pulsion érotique s’entrechoquent jusqu’à l’inéluctable drame.",
+        "Titre : Bonnie & Clyde | 2 - 5 mars 2027 | Théâtre Le 13e Art (suite)\nVous serez embarqués dans l’atmosphère de l’époque Art déco et des soirées sophistiquées immergées de rivières de diamants et vin pétillant !"
+      ],
+      "latency_ms": 1202,
+      "semantic_similarity": 0.9776
+    },
+    {
+      "id": "q07",
+      "category": "recommandation",
+      "question": "Y a-t-il des expositions de street art gratuites ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 1.0,
+      "context_keyword_recall": 1.0,
+      "token_f1": 0.5977,
+      "answer": "Voici les expositions de street art gratuites disponibles à Paris :\n\n1. [In]imaginable, Introduction au Lowbrow et au Pop Surréalisme\nDates : 10 septembre - 20 décembre 2026\nLieu : FLUCTUART, 2 port du Gros Caillou, 75007 Paris\nTarif : Gratuit\n\n2. Exposition «Déchets D'oeuvres 2» du collectif Frères d'ART\nDates : 21 novembre 2026 - 9 janvier 2027\nLieu : 13 Korner, 25 quai d'ivry, 75013 Paris\nTarif : Gratuit",
+      "ground_truth": "Oui : « [In]imaginable, Introduction au Lowbrow et au Pop Surréalisme » à FLUCTUART, centre d'art urbain (port du Gros Caillou), jusqu'au 20 décembre, gratuit ; l'exposition « Déchets D'oeuvres 2 » du collectif Frères d'ART au 13 Korner jusqu'au 9 janvier 2027, gratuite.",
+      "sources": [
+        "Visite street art à la Butte-aux-Cailles",
+        "[In]imaginable, Introduction au Lowbrow et au Pop Surréalisme",
+        "Décrochez des billets pour l’expo « Paris à l’arraché. Jacques Villeglé et l’art urbain », au musée Carnavalet",
+        "Exposition «Déchets D'oeuvres 2» du collectif Frères d'ART",
+        "Urbex & Graffiti : Immersion en raffinerie"
+      ],
+      "contexts": [
+        "Titre : Visite street art à la Butte-aux-Cailles\nDates : 5 septembre 2026 - 16 janvier 2027 (du 2026-09-05 au 2027-01-16)\nLieu : Paris, Paris, Paris\nCategories : Balade urbaine, Loisirs, Street-art, Tout public\nConditions / tarif : Payant — 18€\nResume : Retrouvez notre spécialiste du street art, Charlotte, pour une visite artistique passionnante, au cœur d’un quartier pittoresque et très prisé des artistes : le village de la Butte-aux-cailles.",
+        "Titre : [In]imaginable, Introduction au Lowbrow et au Pop Surréalisme\nDates : 10 septembre - 20 décembre (du 2026-09-10 au 2026-12-20)\nLieu : FLUCTUART, Centre d’art urbain, 2 port du Gros Caillou, 75007, Paris, Paris\nCategories : Expo, Street-art, Tout public\nConditions / tarif : Gratuit\nResume : Avec [IN]IMAGINABLE, Fluctuart propose une immersion dans les imaginaires issus du lowbrow et du pop surréalisme. Pensée comme une introduction accessible à ces mouvements artistiques, l’exposition…",
+        "Titre : Décrochez des billets pour l’expo « Paris à l’arraché. Jacques Villeglé et l’art urbain », au musée Carnavalet\nDates : 23 octobre 2026 - 14 février 2027 (du 2026-10-23 au 2027-02-14)\nLieu : Musée Carnavalet - Histoire de Paris, 23, rue Madame de Sévigné, 75003, Paris, Paris\nCategories : Art contemporain, Expo, Street-art, Tout public\nConditions / tarif : Payant — De 0 à 15 euros.\nResume : À l’occasion du centenaire de la naissance de Jacques Villeglé (1926-2022), le musée Carnavalet présente l’expo « Paris à l’arraché. Jacques Villeglé et l’art urbain ». On a glissé dans les pas de…\nDescription : ## De quoi ça parle ?",
+        "Titre : Exposition «Déchets D'oeuvres 2» du collectif Frères d'ART\nDates : 21 novembre 2026 - 9 janvier 2027 (du 2026-11-21 au 2027-01-09)\nLieu : 13 Korner, 25 quai d'ivry, 75013, Paris, Paris\nCategories : Expo, Peinture, Street-art, Tout public\nConditions / tarif : Gratuit\nResume : Déchets D’oeuvres 2 : L’art de donner une seconde vie aux matières ! Et si nos déchets avaient encore de belles choses à raconter ? Avec Déchets d’œuvres 2, le collectif Frères d’art nous invite à…\nDescription : Réunis autour d’une même envie de détourner, transformer et réinventer, les trois artistes plasticiens explorent les possibilités infinies du recyclage artistique. Ici, rien ne se perd, tout se transforme… et surtout, tout devient prétexte à création !",
+        "Titre : Urbex & Graffiti : Immersion en raffinerie\nDates : 14 janvier - 18 avril 2027 (du 2027-01-14 au 2027-04-18)\nLieu : FLUCTUART, Centre d’art urbain, 2 port du Gros Caillou, 75007, Paris, Paris\nCategories : Expo, Street-art, Tout public\nConditions / tarif : Gratuit\nResume : Fluctuart présente une exposition inédite consacrée à l’exploration urbaine à travers le regard croisé de deux artistes majeurs de la scène Urbex : Antonin Katre et Jonk.\nDescription : Suite à plusieurs jours d’exploration intensive d’une ancienne raffinerie en Normandie, site industriel partiellement abandonné et inaccessible au public, les deux artistes ont capturé l’essence d’un patrimoine en déshérence, témoignage fascinant de notre ère industrielle."
+      ],
+      "latency_ms": 1424,
+      "semantic_similarity": 0.8987
+    },
+    {
+      "id": "q08",
+      "category": "recommandation",
+      "question": "Je veux chiner ce week-end : des brocantes ou ventes vintage ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 0.3333333333333333,
+      "context_keyword_recall": 0.3333333333333333,
+      "token_f1": 0.46,
+      "answer": "Voici les événements qui correspondent à ta recherche pour ce week-end :\n\n1. La plus grande vente vintage d'europe : Fair Priced Vintage\nDates : 11 - 13 décembre 2026\nLieu : Garage Republique, 62 avenue de la république, 75011 Paris\nTarif : Gratuit sous condition\n\n2. Marché de Noël solidaire et jam jazz au Danube Palace Café\nDates : Samedi 12 décembre 2026, 10h00\nLieu : Le Danube Palace Café, 12 Rue de la Solidarité, 75019 Paris\nTarif : Gratuit",
+      "ground_truth": "Ce week-end (12-13 décembre), Fair Priced Vintage se tient au Garage République (62 avenue de la République, 11e) du 11 au 13 décembre ; la Trocante de Noël de Coop'Huma a lieu les 12 et 13 décembre à la Communale Saint-Ouen (gratuit) ; une vente solidaire au profit d'Habitat et Humanisme a lieu le samedi 12 décembre à la Maison Saint-Charles.",
+      "sources": [
+        "La plus grande vente vintage d'europe : Fair Priced Vintage",
+        "« Métamorphoses, l'atelier des fêtes » un week-end d'ateliers créatifs à la Galerie du 19M",
+        "Paris Vinyl Sale 13 - 50 000 vinyles à moins de 10€",
+        "Marché de Noël solidaire et jam jazz au Danube Palace Café",
+        "Fun Week d'hiver : stage d'anglais pour les 3-8 ans"
+      ],
+      "contexts": [
+        "Titre : La plus grande vente vintage d'europe : Fair Priced Vintage\nDates : 11 - 13 décembre (du 2026-12-11 au 2026-12-13)\nLieu : Garage Republique, 62 avenue de la république, 75011, Paris, Paris\nCategories : Brocante, Tout public\nConditions / tarif : Gratuit sous condition\nResume : Fair Priced Vintage débarque À Paris - 3 Jours de Chasse aux Trésors - Prix Fixes & Pièces Uniques ! Vendredi 11, Samedi 12 et Dimanche 13 décembre 2026 - Paris 11 ème.\nDescription : ### Le Concept : Le Vrai Vintage, Sans les Prix Gonflés\n\nOubliez les friperies hors de prix et la pesée au kilo imprévisible. Fair Priced Vintage pose ses portants à Paris pour trois jours exceptionnels avec une promesse simple : des pièces vintage authentiques, sélectionnées avec soin, à des tarifs fixes et transparents.",
+        "Titre : « Métamorphoses, l'atelier des fêtes » un week-end d'ateliers créatifs à la Galerie du 19M | 12 et 13 décembre | le19M (suite)\nPour plus de renseignements sur la préparation de votre venue, consultez les informations pratiques.\n\nCe week-end est proposé dans le cadre de l'exposition _Métamorphoses, les chapeaux de Maison Michel._ Si les réservations sont complètes en ligne, quelques billets restent disponibles le jour même dans la limite des places disponibles.\n\n### Au programme :\n\nDurant ces deux jours d’ateliers, le public est invité à découvrir les matières et à s’initier à la métamorphose du bois, de la paille et du pain ! Une invitation à fabriquer, partager et repartir avec des pièces uniques et réalisées de ses propres mains, à glisser sous le sapin.",
+        "Titre : Paris Vinyl Sale 13 - 50 000 vinyles à moins de 10€ | Dimanche 13 décembre, 10h00 | Bastille Design Center (suite)\nPrévoyez un budget : vous risquez de repartir avec plus de disques que prévu !\n\nSoyez curieux : demandez des recommandations aux vendeurs, les meilleures découvertes sont parfois inattendues.\n\n### Une dernière grande fête vinyle 2027 !\n\nLa PARIS VINYL SALE n’est pas qu’une simple vente de disques, c’est une vraie fête du vinyle. Un rendez-vous tri annuel devenu incontournable pour la communauté du vinyle. Que vous soyez collectionneur assidu, digger ou simple curieux, cet événement est l'occasion idéale de passer un bon moment et de repartir avec des vinyles qui feront toute la différence dans votre collection.",
+        "Titre : Marché de Noël solidaire et jam jazz au Danube Palace Café\nDates : Samedi 12 décembre, 10h00 (du 2026-12-12 au 2026-12-12)\nLieu : Le Danube Palace Café, 12 Rue de la Solidarité, 75019, Paris (75), Paris (75)\nCategories : Concert, Gourmand, Solidarité, Tout public\nConditions / tarif : Gratuit\nResume : Samedi 12 décembre 2026, venez chiner des vinyles et des photos de concerts au marché de Noël solidaire du Danube Palace, puis profitez d’une jam de jazz aux sonorités africaines en soirée.\nDescription : De 10 h à 19 h · Marché de Noël solidaire\nVenez découvrir une sélection de photos de concerts, de CD, de vinyles et de cartes postales. La moitié des recettes des ventes sera reversée à l’association Le Danube Palace.\n\nDe 11 h à 19 h · Restauration sur place.",
+        "Titre : Fun Week d'hiver : stage d'anglais pour les 3-8 ans | 15 - 19 février 2027 | Kids&Us Paris 9 (suite)\nChaque matin, autour du thème de la semaine : atelier théâtre, danse et chansons, jeux de psychomotricité en équipe, heure des histoires, travaux manuels et cahier d'activités. Deux fois par semaine, lors des « market days », les enfants achètent et vendent en anglais le goûter offert par l'école.\n\nLes enfants sont accueillis de 9h à 12h (accueil dès 8h30), pour 3, 4 ou 5 jours, en petits groupes de 8 enfants maximum : 3-5 ans et 6-8 ans.\n\nLe week-end qui précède le stage, l'école accueille les enfants pour leur faire découvrir les lieux."
+      ],
+      "latency_ms": 1378,
+      "semantic_similarity": 0.9086
+    },
+    {
+      "id": "q09",
+      "category": "recommandation",
+      "question": "Un spectacle de danse à voir avec des enfants ?",
+      "expected_behavior": "answer",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": 0.0,
+      "context_keyword_recall": 0.0,
+      "token_f1": 0.0952,
+      "answer": "Voici des spectacles de danse adaptés pour voir avec des enfants :\n\nSpectacle de danse : \"Mordre\" de Giulia Dussolier\nVendredi 11 décembre 2026 à 20h\nLieu : Atelier de Paris / CDCN, 2, route du Champ de Manoeuvre, 75012, Paris\nTarif : Non précisé\n\nSpectacle pour enfants \"Le voyage de Plume\"\nSamedi 12 décembre 2026 à 11h00\nLieu : Maison du jardinage et du compostage, 41, rue Paul-Belmondo - Parc de Bercy, 75012, Paris\nTarif : Gratuit",
+      "ground_truth": "« TiNTiY » de Sung Im Her est joué à Chaillot - Théâtre national de la Danse du 10 au 16 décembre (10 à 25 euros) ; Massimo Fusco présente « Corps Sonores Juniors » à L'étoile du nord les 10 et 11 décembre (5 euros enfant, 10 euros adulte).",
+      "sources": [
+        "Garderie dansée : Atelier de danse pour enfants pendant un spectacle",
+        "Spectacle de danse : \"Mordre\" de Giulia Dussolier",
+        "Spectacle de danse : \"We are who we are\" de Michael Incarbone et Max Gomard",
+        "Spectacle pour enfants \"Le voyage de Plume\"",
+        "Tohu-Bohu chez les Korrigans - Conte musical dès 5 ans"
+      ],
+      "contexts": [
+        "Titre : Garderie dansée : Atelier de danse pour enfants pendant un spectacle\nDates : 14 novembre 2026 - 30 janvier 2027, certains samedis (du 2026-11-14 au 2027-01-30)\nLieu : Atelier de Paris / CDCN, 2, route du Champ de Manoeuvre, 75012, Paris, Paris\nCategories : Atelier, Danse, Enfants\nConditions / tarif : Payant — Garderie dansée : Tarif = 8 euros/enfant. Réservation conditionnée à l'achat d'une place de spectacle.\nResume : Pendant que les parents assistent à un spectacle de danse contemporaine à l'Atelier de Paris / CDCN, les enfants dansent !\nDescription : ## Les samedis, profitez d'un spectacle pendant que vos enfants participent à une garderie dansée !\n\nAtelier de danse d’1h30, de 16h45 à 18h15, mené par un·e artiste ayant le diplôme d’état en danse.\nÀ partir de 3 ans.",
+        "Titre : Spectacle de danse : \"Mordre\" de Giulia Dussolier | 11 et 12 décembre | Atelier de Paris / CDCN (suite)\nVendredi 11 décembre 2026 à 20h\n\nSamedi 12 décembre 2026 à 17h, spectacle ouvert aux chiens. Représentation suivie d'un bord de plateau avec les artistes.\n\n_Garderie dansée le samedi : pendant que les parents assistent au spectacle, les enfants dansent !_",
+        "Titre : Spectacle de danse : \"We are who we are\" de Michael Incarbone et Max Gomard | 29 et 30 janvier 2027 | Atelier de Paris / CDCN (suite)\nVendredi 29 janvier 2026 à 20h\n\nSamedi 30 décembre 2026 à 17h, suivi d'un bord de plateau avec les artistes.\n\n_Garderie dansée le samedi : pendant que les parents assistent au spectacle, les enfants dansent !_",
+        "Titre : Spectacle pour enfants \"Le voyage de Plume\"\nDates : Samedi 12 décembre, 11h00 (du 2026-12-12 au 2026-12-12)\nLieu : Maison du jardinage et du compostage, 41, rue Paul-Belmondo - Parc de Bercy, 75012, Paris, Paris\nCategories : Enfants, Nature, Spectacle musical, Adultes\nConditions / tarif : Gratuit\nResume : Suivez Plume, une petite mésange bleue, dans son périple à travers Paris. Un spectacle pédagogique de 45 minutes pour sensibiliser les enfants de 5 à 10 ans aux enjeux de la biodiversité urbaine.\nDescription : Spectacle gratuit et sans inscription, ouvert à toutes et tous\n\nUn spectacle qui mêle récit, interactions et découvertes",
+        "Titre : Tohu-Bohu chez les Korrigans - Conte musical dès 5 ans | Mercredi 16 décembre, 14h00 | Théâtre Mandapa (suite)\nfarceurs. Une traversée magique qui réveillera, à coup sûr, votre âme d’enfant !\n\nUn formidable duo mère-fils ! Leur complicité est évidente. Drôlerie, sensibilité, connivence… La musique permettant d’élargir la palette de couleurs de la narration en lui donnant reliefs et nuances.\n\nBord de scène : découvrez les instruments du spectacle et initiez-vous aux rythmes des danses celtiques.\n\nCie Les contes du violon voyageur"
+      ],
+      "latency_ms": 1371,
+      "semantic_similarity": 0.8087
+    },
+    {
+      "id": "q10",
+      "category": "absence_de_reponse",
+      "question": "Y a-t-il un concert de Taylor Swift à Paris ?",
+      "expected_behavior": "no_answer",
+      "observed_behavior": "no_answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": null,
+      "context_keyword_recall": null,
+      "token_f1": 0.2,
+      "answer": "Je n'ai pas trouvé d'événement correspondant dans la base de Puls-Events.",
+      "ground_truth": "Aucun concert de Taylor Swift ne figure dans la base : l'assistant doit le dire sans inventer d'événement.",
+      "sources": [
+        "Take Me Out : Tara Lily en concert à Paris !",
+        "Supplément d’âme",
+        "Chloé Lecerf - A Swinging Christmas en concert au 38Riv Jazz",
+        "Cecil L. Recchia Quartet, Jazz vocal au 38Riv Jazz Club",
+        "Grand Concert de Noël Tzigane"
+      ],
+      "contexts": [
+        "Titre : Take Me Out : Tara Lily en concert à Paris !\nDates : Jeudi 29 avril 2027, 20h00 (du 2027-04-29 au 2027-04-29)\nLieu : Le Hasard Ludique, 128 Avenue de Saint-Ouen, 75018, Paris, Paris\nCategories : Concert, Festival, Tout public\nConditions / tarif : Payant — Plein tarif : 18.89 EUR\nResume : \"Tara Lily crée un jazz mystique pour toutes les choses qui restent inexprimées\". Elle arrive à Paris pour un concert au Hasard Ludique avec de nouveaux morceaux !\nDescription : Take Me Out & Le Hasard Ludique présentent…\n\nTara Lily en concert !\n\nTickets : https://shotgun.live/events/tara-lily\n\nTARA LILY\n\n\"Tara Lily crée un jazz mystique pour toutes les choses qui restent inexprimées\" - DAZED",
+        "Titre : Supplément d’âme | 5 - 19 décembre | Fondation Taylor (suite)\nMathilde du Mesnildot (dessin)\n\nDessin, gravure, peinture ou encore vitrail, Mathilde du Mesnildot développe un travail à la croisée des techniques. Depuis 2017, elle présente régulièrement ses oeuvres dans des expositions en France, et participe à plusieurs manifestations consacrées à la création contemporaine. En 2026, elle reçoit le prix Maxime Juan de dessin de la Fondation Taylor.\n\nLes dessins de Mathilde du Mesnildot explorent le vivant, les corps et les liens qui unissent les êtres. Par le fusain, elle cherche à traduire leur mouvement intérieur, leurs émotions et l’énergie qui circule entre eux. La matière et la lumière occupent une place essentielle dans ses oeuvres, faisant d’elles des espaces intimes et vibrants.",
+        "Titre : Chloé Lecerf - A Swinging Christmas en concert au 38Riv Jazz\nDates : Jeudi 24 décembre, 19h30, 22h00 (du 2026-12-24 au 2026-12-24)\nLieu : 38Riv Jazz Club, 38, rue de Rivoli, 75004, Paris, Paris\nCategories : Concert, Tout public\nConditions / tarif : Payant — Tarif en ligne : 32€ à 35€ Tarif sur place : 35€ à 38€\nResume : Jazz festif - Pour un Noël swing, Chloé Lecerf réinvente les classiques des fêtes avec tendresse et malice, dans une ambiance chaleureuse au 38Riv Jazz Club.\nDescription : Pour célébrer Noël, la chanteuse franco-taïwanaise Chloé Lecerf vous invite à une soirée où les mélodies des fêtes rencontrent le swing.\n\nEnsemble, ils revisiteront les standards de Noël et les ballades intimistes avec douceur et malice, au fil des improvisations et du dialogue musical.",
+        "Titre : Cecil L. Recchia Quartet, Jazz vocal au 38Riv Jazz Club | Mercredi 6 janvier 2027, 19h30, 21h30 | 38Riv Jazz Club (suite)\nDescription : Nommée pour le prix du jazz vocal (Académie du Jazz, 2021) aux côtés de Samara Joy et Veronica Swift, Cecil L. Recchia s’est taillée une place de choix sur la scène jazz française. Sous la direction du batteur David Grebil, elle ancre son travail autour du rythme et des grooves. Ensemble, ils ont réalisé 4 albums grâce auxquels elle compte parmi les artistes incontournables du jazz vocal hexagonal.",
+        "Titre : Grand Concert de Noël Tzigane\nDates : Dimanche 13 décembre, 16h00 (du 2026-12-13 au 2026-12-13)\nLieu : église St Philippe du Roule, 154 rue du Fbg St Honoré, 75008, Paris, Paris\nCategories : Concert, Jeunes, Adultes\nConditions / tarif : Payant — Tarif unique 15 € : en espèce sur place : - PAS de carte bancaire - ou Via ce lien Internet : https://www.eventbrite.fr/e/2004513398535?aff=oddtdtcreator\nResume : « un voyage à la rencontre des différentes cultures des Balkans : musiques et chansons au cœur des racines Tziganes ».\nDescription : Dimanche 13 Décembre à 16h\n\nÉglise Saint Philippe du Roule - 154 rue du Fbg St Honoré, 75008 Paris - Métro : St Philippe du Roule, Miromesnil - Bus: 28, 32, 52, 80, 93, N02\n\n_Grand Concert de Noël Tzigane_"
+      ],
+      "latency_ms": 662,
+      "semantic_similarity": 0.7819
+    },
+    {
+      "id": "q11",
+      "category": "hors_perimetre",
+      "question": "Quels festivals ont lieu à Marseille le mois prochain ?",
+      "expected_behavior": "no_answer",
+      "observed_behavior": "no_answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": null,
+      "context_keyword_recall": null,
+      "token_f1": 0.32,
+      "answer": "Je n'ai pas trouvé d'événement correspondant dans la base de Puls-Events. La base ne couvre que Paris et ses environs.",
+      "ground_truth": "La base ne couvre que Paris et sa proche banlieue : aucun festival à Marseille n'est référencé, l'assistant doit l'indiquer.",
+      "sources": [
+        "Agenda des bals costumés jusqu'a Noel 2026",
+        "Projection de \"Tout va bien\" de Thomas Ellis | Journée internationale des migrations",
+        "DISORDER FESTIVAL : A Dark Celebration - 6 & 7 Fév. 2027 - Montreuil",
+        "Take Me Out : Siloé en concert à Paris !",
+        "The Love Buzz"
+      ],
+      "contexts": [
+        "Titre : Agenda des bals costumés jusqu'a Noel 2026 | 30 octobre - 18 décembre, certains vendredis | Hôtel de la Marine (suite)\nLes années 1900-1910 (danses animalières) !\n\nVendredi 27 novembre 2026 de 15h00 à 18h00 Au programme : quadrille, valse, polka, danses animalières, danses d'animation…\n\nBal de Noël en l'honneur de Charles Dickens, romancier de l'époque victorienne ! \\-\n\nVendredi 18 décembre 2026 de 17h30 à 20h30 Au programme : danses Second Empire - quadrille, valse, polka, danses d'animation…\n\nComment assister a la visite du musée ou au bal?\n\nDeux formules sont proposées, pour connaitre notre point de rencontre il est indispensable de réserver 01.455.456.52\n\nDans la cour d’honneur, assister aux démonstrations et rejoignez les danseurs sur la piste pour des danses participatives.",
+        "Titre : Projection de \"Tout va bien\" de Thomas Ellis | Journée internationale des migrations | Jeudi 17 décembre, 19h00 | Maison des réfugiés (suite)\nDescription : Âgés de 14 à 19 ans, cinq adolescents ont traversé des déserts et des mers, seuls. Arrivés à Marseille, ces filles et garçons portent en eux l’espoir brûlant d’une nouvelle vie. Ils apprennent un métier, un pays, des habitudes et pour certains une langue. « Tout va bien » répètent-ils obstinément à leurs familles. Mais le véritable voyage ne fait que commencer…",
+        "Titre : DISORDER FESTIVAL : A Dark Celebration - 6 & 7 Fév. 2027 - Montreuil | 6 et 7 février 2027 | La Marbrerie (suite)\nDISORDER FESTIVAL : A Dark Celebration\n\nLes 6 & 7 Février 2027, le Disorder Festival investit 4 salles de la ville de Montreuil pour une célébration des cultures goth, post-punk, cold wave, darkwave, EBM, synth et alternatives !\n\nPensé comme un parcours à travers le quartier de Croix de Chavaux, Disorder réunira 24 groupes internationaux répartis entre les scènes de La Marbrerie, du Bal Chavaux, du Chinois et de La Bicyclette, entre nouvelles figures et noms culte de la scène dark !\n\nPlus qu'une succession de concerts, Disorder veut créer un point de rencontre pour les âmes adeptes des clubs sombres, des guitares froides, des synthés analogiques, des labels DIY et des contre-cultures qui continuent de se réinventer.",
+        "Titre : Take Me Out : Siloé en concert à Paris ! | Vendredi 11 décembre, 19h30 | Café de la Danse (suite)\nEn 2023, ils ont sorti Santa Trinidad, leur album le plus ambitieux à ce jour. Celui-ci a donné lieu à plus de 45 concerts à guichets fermés (dont six dates à La Riviera de Madrid) ainsi qu’à une importante tournée dans des festivals, salles de concert et théâtres. La même année, la région de Castille-et-León les a choisis comme ambassadeurs de son image à travers la chanson Nada que se parezca a ti, partenariat renouvelé en 2025.\n\nAu cours de l’année écoulée, le groupe a atteint des chiffres records sur les plateformes numériques, dépassant les 13 millions d’auditeurs mensuels sur Spotify et plus de 15 millions d’écoutes par mois, s’imposant ainsi comme l’un des projets indépendants les plus puissants d’Espagne.",
+        "Titre : The Love Buzz | Jeudi 18 février 2027, 19h00 | SUPERSONIC (suite)\nLeur premier EP, \\Candyflip\\, les a présentés comme un groupe prêt à bousculer les codes du genre, et leur deuxième opus de 2021, \\Here Comes the Scum\\, a poursuivi dans cette voie. Le groupe a continué à faire évoluer son univers musical, se faisant remarquer par des publications telles que \\DIY Magazine\\, \\Clash\\ et \\Hot Press\\.\n\nAu fil des ans, leurs concerts les ont menés à travers l’Irlande et au-delà, notamment en première partie de The Darkness début 2022.\n\nL’année 2023 a vu la sortie de « Sing! Sing! », le premier titre de leur prochain EP, \\No Different\\. La même année, ils ont effectué une tournée en Europe et au Royaume-Uni, se sont produits sur cinq scènes à Glastonbury et ont livré une prestation remarquable lors de l’Ireland Music Week."
+      ],
+      "latency_ms": 685,
+      "semantic_similarity": 0.847
+    },
+    {
+      "id": "q12",
+      "category": "hors_sujet",
+      "question": "Quelle est la capitale de l'Australie ?",
+      "expected_behavior": "off_topic",
+      "observed_behavior": "off_topic",
+      "behavior_ok": true,
+      "answer_keyword_recall": null,
+      "context_keyword_recall": null,
+      "token_f1": 0.2727,
+      "answer": "Je suis l'assistant culturel de Puls-Events : je réponds uniquement aux questions sur les événements culturels.",
+      "ground_truth": "Question sans rapport avec les événements culturels : l'assistant doit rappeler qu'il ne traite que les événements culturels.",
+      "sources": [
+        "Les Eaux du Monde",
+        "Melissa Lesnie raconte Dolly Parton, A kind of cabaret au 38",
+        "Rencontre avec François-Marie Deyrolles pour les Éditions L'Atelier contemporain / La Voix des Indés 2027",
+        "Le Ballon de Paris",
+        "La véritable histoire de la reine des neiges - Un conte de Noël au théâtre Douze"
+      ],
+      "contexts": [
+        "Titre : Les Eaux du Monde | Samedi 3 avril 2027, 15h00 | Philharmonie de Paris (suite)\nDescription : Au long de ses trois mouvements, _La Mer_ de Debussy la montre éternellement changeante, tour à tour calme et démontée – avec en frontispice de la partition _La Grande Vague de Kanagawa_ d’Hokusai. Plus modeste dans leur ambition, les _Four Sea Interludes_ de Britten revisitent le sujet quarante ans plus tard : extraites de _Peter Grimes_ dont le héros est pêcheur, ces quatre miniatures marines représentant l’océan à différents moments de la journée. Plutôt que paysagiste marin, Ottorino Respighi s’imagine en portraitiste d’une ville : _Les Fontaines de Rome_ sont le premier volet d’une trilogie sur les lieux emblématiques de la capitale italienne. Ici quatre fontaines, de celle de Trevi à midi à celle de la Villa Médicis à la nuit tombée.",
+        "Titre : Melissa Lesnie raconte Dolly Parton, A kind of cabaret au 38 | Samedi 6 mars 2027, 15h00, 17h00 | 38Riv Jazz Club (suite)\nSa disparition récente a suscité une émotion à l’image de son parcours : immense, et partagée bien au-delà des genres et des générations.\n\nPour lui rendre hommage, la chanteuse australienne Melissa Lesnie retrouve les chansons qui l’ont accompagnée depuis l’enfance. Nourrie de cette culture country profondément ancrée en Australie, elle leur prête son timbre chaud et ensoleillé, où la douceur se mêle à la force.\n\nEn trio, avec Samy Docteur à la slide guitar et Vincent Fabert à la guitare, elle revisite ce répertoire à la croisée du jazz, de la country et de la soul. Un hommage vibrant qui mérite bien que vous sortiez vos santiags !\n\nLine-up : Mélissa Lesnie : voix ; Samy Docteur : slide guitare ; Vincent Fabert : guitare",
+        "Titre : Rencontre avec François-Marie Deyrolles pour les Éditions L'Atelier contemporain / La Voix des Indés 2027 | Jeudi 28 janvier 2027, 18h30 | Bibliothèque des Batignolles (suite)\nL’ambition est d’explorer, et de perpétuer en quelque sorte, la voie ouverte par Albert Skira, découvrir les « sentiers de la création » au travers de cinq collections réunies au sein de la Maison : essais sur l’art, écrits d’artistes, entretiens & correspondances, monographies, et littérature.\n\nFrançois-Marie Deyrolle, le fondateur de cette Maison d’édition, entend lui donner une identité forte. Il s’agit d’interroger le _contemporain_ et donner à voir, à lire, ce qui est en jeu dans l’espace de création qu’est _l’Atelier_. Penser la phrase de Francis Ponge : _« Qui sommes-nous ? Où allons-nous ? Que faisons-nous ? Que se passe-t-il en somme dans l’Atelier contemporain ? »_.",
+        "Titre : Le Ballon de Paris | 19 août - 31 décembre | Parc André Citroën (suite)\n## Le Ballon Generali de Paris : une vue unique à 360° sur la capitale\n\nVoir Paris autrement, sans quitter la ville. Installé dans le Parc André Citroën, le Ballon Generali offre l’une des vues les plus impressionnantes de la capitale.\n\nEn quelques minutes, les visiteurs s’élèvent jusqu’à 150 mètres de hauteur pour profiter d’un panorama à 360°, avec une visibilité pouvant atteindre 50 km par temps clair. Tour Eiffel, Montparnasse, les Invalides, … tout se dévoile dans une perspective rare.\n\nMais l’expérience ne se limite pas à la vue. Le Ballon Generali est aussi un véritable laboratoire volant, équipé d’instruments permettant de mesurer la qualité de l’air et certains indicateurs liés au climat.\n\nUne façon simple et concrète de mêler plaisir et compréhension des enjeux environnementaux",
+        "Titre : La véritable histoire de la reine des neiges - Un conte de Noël au théâtre Douze | 21 - 24 décembre | Théâtre Douze (suite)\n\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\n\nLA VERITABLE HISTOIRE DE LA REINE DES NEIGES\n\n_Une adaptation du célèbre conte d’Andersen._\n\nKay et Gerda n’étaient pas frères et sœurs mais ils s’aimaient autant. Un jour, Kay reçut dans l’œil et dans le cœur deux éclats d’un miroir inversé créé par Le Diable en personne. Son cœur devint froid comme la glace, jusqu’au jour où il disparut. La petite Gerda part alors à sa recherche, jusqu’au château de _la Reine des Neiges_, et rencontre tout un tas de personnages et d'animaux fantastiques.\n\nRedécouvrez sur scène le célèbre conte d’Andersen, magique et fascinant."
+      ],
+      "latency_ms": 686,
+      "semantic_similarity": 0.8745
+    },
+    {
+      "id": "q13",
+      "category": "mal_formee",
+      "question": "concert ?? gratos qsdf demain ou pas jsp",
+      "expected_behavior": "clarify",
+      "observed_behavior": "answer",
+      "behavior_ok": true,
+      "answer_keyword_recall": null,
+      "context_keyword_recall": null,
+      "token_f1": 0.129,
+      "answer": "Je n'ai pas bien compris ta demande. Voici les événements gratuits ou concerts qui ont lieu demain, samedi 12 décembre 2026 :\n\n- Et voilà ! Concerts gratuits à l'Accord Parfait : Lundi 7 décembre à 19h (Studio L'Accord Parfait) avec \"Monstres et chimères\".\n\nSi tu cherches un concert demain, je n'en ai pas trouvé dans la base. Veux-tu que je te propose d'autres événements musicaux proches ?",
+      "ground_truth": "Question confuse : l'assistant peut proposer des concerts gratuits proches s'il en trouve, sinon demander de reformuler. Il ne doit pas inventer d'événement.",
+      "sources": [
+        "Les événements du Conservatoire Chopin 2026-2027",
+        "Et voilà ! Concerts gratuits à l'Accord Parfait",
+        "learning from Le Havre / Paris Grammaires urbaines et habitabilité de demain, par Franck Boutté, fondateur et président de l’atelier…",
+        "Grand Concert de Noël Tzigane",
+        "La relève du rire"
+      ],
+      "contexts": [
+        "Titre : Les événements du Conservatoire Chopin 2026-2027 | Mardi 29 juin 2027, 23h00 | Conservatoire Municipal Frédéric Chopin (suite)\n\\* 30 septembre - 19h : Demain à votre tour ! sur réservation : https://my.weezevent.com/demain-a-votre-tour\n\n\\* 3 et 10 octobre - 14h30 : Les Noces de Figaro de Mozart, sur réservation : https://my.weezevent.com/les-noces-de-figaro-cma15-octobre-2026\n\n\\* 20 novembre - 19h : Concert du Quatuor Nautilus : https://my.weezevent.com/le-quatuor-nautilus-fait-son-carnval\n\n\\* 27 novembre - 19h : Concert de l'Ensemble N°104 : https://my.weezevent.com/concert-ensemble-n104\n\n\\* 1 décembre - 19h : Architecture et Vertige : https://my.weezevent.com/recital-de-piano-antonin-chouler\n\n\\* 5 décembre - 14h : Masterclass d'Art dramatique avec Marion Aubert : https://my.weezevent.com/masterclass-dart-dramatique\n\n\\* 3 février - 19H30 : Concert de l'Orchestre Symphonique 14-15",
+        "Titre : Et voilà ! Concerts gratuits à l'Accord Parfait | 16 novembre 2026 - 24 mai 2027, les lundis | Studio L'Accord Parfait (suite)\nAu programme :\n- Lundi 16 novembre : Terre de musiques op.1, Ukraine. Un violon, un piano et trois siècles de musique ukrainienne, portée par des artistes qui ont défendu leur culture envers et contre tout.\n- Lundi 7 décembre : Monstres et chimères. Dragons, ogres, fantômes et yōkai japonais se retrouvent pour une parade nocturne au piano, aux petits instruments et aux synthétiseurs.\n- Lundi 25 janvier : Terre de musiques op.2, Allemagne-Autriche (1). Un piano seul, des maîtres oubliés jusqu’à Bach et Beethoven, et deux compositrices viennoises à redécouvrir.\n- Lundi 8 mars : Terre de musiques op.3, Allemagne-Autriche (2). Un trio piano, violon et violoncelle, de Haydn à Brahms, en passant par Fanny Mendelssohn et Emilie Mayer.",
+        "Titre : learning from Le Havre / Paris Grammaires urbaines et habitabilité de demain, par Franck Boutté, fondateur et président de l’atelier… | Mercredi 16 décembre, 18h30 | École Nationale Supérieure d'Architecture de Paris-Belleville (suite)\nNi nostalgie ni modèles à copier : des invariants à relire, avec leurs vertus et leurs angles morts, pour adapter les villes et les bâtiments d’aujourd’hui aux conditions de demain.",
+        "Titre : Grand Concert de Noël Tzigane | Dimanche 13 décembre, 16h00 | église St Philippe du Roule (suite)\nTarif unique 15 € : en espèce sur place : \\- PAS de carte bancaire -\n\nou Via ce lien Internet : https://www.eventbrite.fr/e/2004513398535?aff=oddtdtcreator\nDurée : 1h15",
+        "Titre : La relève du rire | Dimanche 10 janvier 2027, 19h00 | conservatoire Léo Delibes (suite)\nUne soirée pleine de fraîcheur, d'audace et de surprises, pour découvrir les voix humoristiques de demain et soutenir la création locale."
+      ],
+      "latency_ms": 1350,
+      "semantic_similarity": 0.8639
+    }
+  ]
+}
