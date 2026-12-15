@@ -55,7 +55,7 @@ flowchart LR
     subgraph RAG["src/rag/chain.py"]
         R[Retriever hybride<br/>FAISS + BM25, fusion RRF]
         P[Prompt anti-hallucination]
-        L[LLM : Mistral Small via l'API<br/>ou Ministral 3 3B via Ollama]
+        L[LLM : Mistral Small<br/>via l'API Mistral]
     end
     subgraph API["api/ (FastAPI, Docker)"]
         A1[POST /ask]
@@ -78,7 +78,7 @@ sequenceDiagram
     participant API as FastAPI /ask
     participant RAG as RAGAssistant
     participant IDX as FAISS + BM25
-    participant LLM as LLM (API Mistral ou Ollama)
+    participant LLM as LLM (API Mistral)
     U->>API: POST /ask {question, top_k}
     API->>API: validation Pydantic (3-500 car., top_k 1-10)
     API->>RAG: ask(question, top_k)
@@ -102,7 +102,7 @@ sequenceDiagram
 | `api/main.py`, `api/schemas.py` | API REST FastAPI, validation des entrées, codes d'erreur, documentation Swagger. |
 | `scripts/` | Pipeline complet en une commande, démo, recherche d'agenda. |
 | `eval/` | Jeu de test annoté et script d'évaluation automatique. |
-| `Dockerfile`, `docker-compose.yml` | Conteneurisation de l'API. Le conteneur appelle l'API Mistral, ou Ollama sur l'hôte en mode local. |
+| `Dockerfile`, `docker-compose.yml` | Conteneurisation de l'API. Le conteneur appelle l'API Mistral. |
 
 ### Technologies utilisées
 
@@ -113,7 +113,7 @@ sequenceDiagram
 | Base vectorielle | FAISS (`faiss-cpu` 1.9) |
 | Recherche par mots-clés | BM25 (`rank-bm25`) |
 | Embeddings | fastembed (ONNX) - `paraphrase-multilingual-MiniLM-L12-v2` ; option `mistral-embed` |
-| LLM | `mistral-small-latest` via l'API Mistral ; repli local : Ministral 3 3B servi par Ollama |
+| LLM | `mistral-small-latest` via l'API Mistral |
 | API | FastAPI + Uvicorn, Pydantic v2 |
 | Tests / évaluation | pytest, pytest-cov, Ragas (juge : Mistral Small), métriques lexicales et sémantiques maison |
 | Conteneurisation | Docker, Docker Compose |
@@ -190,39 +190,29 @@ la fois la recherche et le LLM à relier une question à un événement.
 
 La chaîne n'utilise un modèle de langage qu'à un seul endroit : la rédaction de
 la réponse. La recherche (embeddings, FAISS, BM25) tourne entièrement sur la
-machine. On a donc pu tester deux façons de faire tourner ce modèle, en gardant
-exactement le même index.
+machine, et un seul appel part vers l'API par question.
 
 **Modèle retenu : `mistral-small-latest` via l'API Mistral** (aujourd'hui
-`mistral-small-2603`, Mistral Small 4).
-
-**Solution de repli : Ministral 3 (3B, instruct)** exécuté en local par Ollama
-(quantification Q4, environ 3 Go). On passe de l'un à l'autre avec une seule
-variable, `LLM_PROVIDER`, sans toucher au code.
+`mistral-small-2603`, Mistral Small 4), branché avec `ChatMistralAI` de
+LangChain.
 
 **Pourquoi ce choix ?**
 
-| Critère | API Mistral Small | Ministral 3 3B en local |
-|---|---|---|
-| Latence | environ 1 s par réponse en médiane | environ 106 s en médiane sur notre portable (CPU de 2014, sans GPU) |
-| Qualité | 13 comportements corrects sur 13 après ajustement du prompt, réponses plus complètes | 10 sur 13, refus trop prudents quand l'information est pourtant là |
-| Coût | payant à l'usage : 0,15 $ par million de tokens en entrée, 0,60 $ en sortie. Une question coûte moins d'un dixième de centime | gratuit |
-| Dépendances | il faut internet et une clé avec le paiement à l'usage activé | rien, une fois le modèle téléchargé |
-| Confidentialité | la question et les événements trouvés sont envoyés à Mistral (des données publiques d'Open Agenda) | rien ne quitte la machine |
-| Intégration LangChain | `ChatMistralAI` | `ChatOllama`, dans la même chaîne |
+| Critère | Mistral Small via l'API |
+|---|---|
+| Latence | environ 1 s par réponse en médiane |
+| Qualité | 13 comportements corrects sur 13 après ajustement du prompt, réponses complètes en français |
+| Coût | payant à l'usage : 0,15 $ par million de tokens en entrée, 0,60 $ en sortie. Une question coûte moins d'un dixième de centime |
+| Dépendances | il faut internet et une clé avec le paiement à l'usage activé |
+| Confidentialité | seuls la question et les événements trouvés sont envoyés à Mistral, et ce sont des données publiques d'Open Agenda |
 
-Au début du projet, on est parti sur le mode local par nécessité : le plan
-gratuit de Mistral ne donne plus accès à l'API (erreur 402
-`billing_no_api_budget_configured`). Le mode local a permis de construire et
-de tester toute la chaîne sans rien payer. Mais avec près de deux minutes par
-réponse, une démo devient pénible et un vrai service est impossible. On a donc
-activé le paiement à l'usage, avec des crédits prépayés et sans recharge
-automatique, ce qui plafonne la dépense. Le mode local reste en place : il sert
-si internet ou l'API tombent pendant une démo.
+Le plan gratuit de Mistral ne donne plus accès à l'API (erreur 402
+`billing_no_api_budget_configured`). On a donc activé le paiement à l'usage,
+avec des crédits prépayés et sans recharge automatique, ce qui plafonne la
+dépense : 10 € couvrent largement le développement, l'évaluation et la démo.
 
-Réglages : température 0,2 pour des réponses stables et factuelles. En local,
-le contexte est limité à 4 096 tokens et la réponse à 450 tokens pour garder
-un temps de génération raisonnable sur CPU.
+Réglages : température 0,2 pour des réponses stables et factuelles, délai
+maximal de 60 s et jusqu'à 4 nouvelles tentatives si l'API ne répond pas.
 
 **Prompting.** Prompt système (extrait) :
 
@@ -257,8 +247,6 @@ que « ce week-end » soit interprétable.
 - Il ajoute parfois une phrase de lui-même (proposer d'élargir la recherche,
   rappeler que la base ne couvre que Paris). C'est utile pour l'utilisateur,
   mais ça peut faire baisser le score de fidélité de Ragas.
-- En mode local, le modèle 3B est lent et trop prudent, et sa fenêtre de
-  4 096 tokens limite le contexte à environ 5 événements.
 
 ## 5. Construction de la base vectorielle
 
@@ -313,7 +301,7 @@ curl -X POST http://localhost:8000/ask \
   -d '{"question": "Quels concerts de jazz à Paris ce vendredi 11 décembre ?", "top_k": 5}'
 ```
 
-Réponse obtenue dans le conteneur Docker, avec `LLM_PROVIDER=mistral` (sources tronquées à deux). La réponse arrive en un peu plus d'une seconde, contre plus de trois minutes pour la même question en local :
+Réponse obtenue dans le conteneur Docker (sources tronquées à deux). La réponse arrive en un peu plus d'une seconde :
 
 ```json
 {
@@ -348,8 +336,8 @@ Réponse obtenue dans le conteneur Docker, avec `LLM_PROVIDER=mistral` (sources 
 - 29 tests unitaires (dont 7 sur l'API avec `TestClient` et un assistant simulé),
   exécutés à chaque push par GitHub Actions ; couverture 71 % sur `src`, `api` et `eval`.
 - 2 tests d'intégration bout en bout sur l'index réel (`pytest -m integration`).
-- Essais manuels via Swagger UI, `curl` et `scripts/demo_queries.py`, en local
-  et dans le conteneur Docker. Exemples documentés dans `docs/exemples_api.md`.
+- Essais manuels via Swagger UI, `curl` et `scripts/demo_queries.py`, directement
+  sur la machine et dans le conteneur Docker. Exemples documentés dans `docs/exemples_api.md`.
 
 **Gestion des erreurs et limitations.**
 
@@ -357,14 +345,14 @@ Réponse obtenue dans le conteneur Docker, avec `LLM_PROVIDER=mistral` (sources 
 |---|---|
 | Question vide, trop courte ou trop longue, `top_k` hors bornes, mauvais type | 422 |
 | Index absent (le service démarre quand même en mode dégradé) | 503 |
-| Erreur du modèle de génération (API injoignable, crédits épuisés, Ollama arrêté) | 502 |
+| Erreur du modèle de génération (API injoignable, crédits épuisés) | 502 |
 | Reconstruction déjà en cours | 409 |
 | Jeton d'administration invalide sur `/rebuild` | 401 |
 | Échec de la reconstruction | 500 |
 
 Limites : `/rebuild` est synchrone (environ 32 minutes sur la machine de test) ;
-pas d'authentification sur `/ask` ; en mode local, une seule requête de génération
-à la fois sur CPU.
+pas d'authentification sur `/ask` ; sans internet ou sans crédits Mistral,
+`/ask` renvoie une erreur 502.
 
 ## 7. Évaluation du système
 
@@ -384,7 +372,7 @@ pas d'authentification sur `/ask` ; en mode local, une seule requête de génér
 
 ### Métriques d'évaluation
 
-Script `eval/evaluate_rag.py`, exécutable sur l'assistant local ou sur l'API :
+Script `eval/evaluate_rag.py`, exécutable directement sur l'assistant ou à travers l'API HTTP :
 
 | Métrique | Ce qu'elle mesure |
 |---|---|
@@ -406,38 +394,36 @@ la moyenne de plusieurs points. Il faut lire ces scores comme des tendances.
 
 ### Résultats obtenus
 
-On a fait trois passages sur les 13 questions, avec le même index et
-`top_k = 5` :
+On a fait deux passages sur les 13 questions avec Mistral Small, le même
+index et `top_k = 5` :
 
-1. **Local** : Ministral 3 3B via Ollama (`eval/results/eval_20261211_1225.*`).
-2. **API** : Mistral Small, même prompt (`eval_20261211_1416.*`).
-3. **API + prompt corrigé** : règles 3, 4 et 5 réécrites (`eval_20261211_1432.*`).
+1. **Premier prompt** (`eval/results/eval_20261211_1416.*`).
+2. **Prompt corrigé** : règles 3, 4 et 5 réécrites (`eval_20261211_1432.*`).
 
 **Analyse quantitative.**
 
-| Métrique | Local | API | API + prompt corrigé |
-|---|---|---|---|
-| Comportement correct (13 questions) | 76,9 % (10/13) | 84,6 % (11/13) | **100 % (13/13)** |
-| Taux de réponse sur les questions qui ont une réponse | 77,8 % (7/9) | 100 % (9/9) | 100 % (9/9) |
-| Cas limites bien gérés | 75 % (3/4) | 50 % (2/4) | **100 % (4/4)** |
-| Éléments attendus présents dans la réponse | 47,2 % | 43,5 % | 43,5 % |
-| Éléments attendus présents dans le contexte | 50,9 % | 50,9 % | 50,9 % |
-| Similarité sémantique réponse / référence | 0,65 | 0,68 | 0,69 |
-| F1 lexical | 0,28 | 0,32 | 0,32 |
-| Latence médiane | 106 s | 1,0 s | **1,0 s** |
-| Ragas faithfulness | - | 0,91 | 0,86 |
-| Ragas answer relevancy | - | 0,83 | 0,73 |
-| Ragas context precision | - | 0,51 | 0,48 |
-| Ragas context recall | - | 0,34 | 0,34 |
+| Métrique | Premier prompt | Prompt corrigé |
+|---|---|---|
+| Comportement correct (13 questions) | 84,6 % (11/13) | **100 % (13/13)** |
+| Taux de réponse sur les questions qui ont une réponse | 100 % (9/9) | 100 % (9/9) |
+| Cas limites bien gérés | 50 % (2/4) | **100 % (4/4)** |
+| Éléments attendus présents dans la réponse | 43,5 % | 43,5 % |
+| Éléments attendus présents dans le contexte | 50,9 % | 50,9 % |
+| Similarité sémantique réponse / référence | 0,68 | 0,69 |
+| F1 lexical | 0,32 | 0,32 |
+| Latence médiane | 1,0 s | **1,0 s** |
+| Ragas faithfulness | 0,91 | 0,86 |
+| Ragas answer relevancy | 0,83 | 0,73 |
+| Ragas context precision | 0,51 | 0,48 |
+| Ragas context recall | 0,34 | 0,34 |
 
 Ce qu'on en retient :
-- **La latence est divisée par cent.** C'est le changement le plus visible
-  pour un utilisateur : on passe de près de deux minutes à une seconde.
-- **Le comportement s'améliore nettement**, surtout après la correction du
-  prompt : plus aucun refus injustifié, et les quatre cas limites sont bien
-  traités.
-- **La couverture du contexte ne bouge pas du tout** : 50,9 % dans les trois
-  cas. C'est normal, on n'a pas touché à la recherche. Ragas dit la même chose
+- **Réponse en une seconde** en médiane, ce qui rend la démo et un vrai
+  service possibles.
+- **Le comportement s'améliore nettement** après la correction du prompt :
+  plus aucun refus injustifié, et les quatre cas limites sont bien traités.
+- **La couverture du contexte ne bouge pas** : 50,9 % dans les deux cas.
+  C'est normal, on n'a pas touché à la recherche. Ragas dit la même chose
   avec un context recall de 0,34. C'est maintenant le principal point faible.
 - **Deux scores Ragas baissent après la correction du prompt** (faithfulness
   0,91 vers 0,86, answer relevancy 0,83 vers 0,73). Le nouveau prompt pousse
@@ -445,28 +431,27 @@ Ce qu'on en retient :
   ne couvre que Paris », « peux-tu préciser... »), ce qui peut expliquer une
   partie de la baisse. Avec 9 questions notées, ça peut aussi être du bruit.
   On n'a pas assez de passages pour trancher.
-- Le rappel des éléments attendus dans la réponse baisse un peu par rapport au
-  local (47,2 % contre 43,5 %). Mistral Small propose souvent d'autres
-  événements pertinents que ceux de la référence, ce que cette mesure ne
-  récompense pas.
+- Les éléments attendus dans la réponse restent à 43,5 %. Mistral Small
+  propose souvent d'autres événements pertinents que ceux de la référence, ce
+  que cette mesure ne récompense pas.
 
-Détail par question (passage « API + prompt corrigé ») :
+Détail par question (passage avec le prompt corrigé) :
 
-| Question | Attendu | Local | API + prompt corrigé | Éléments attendus trouvés |
-|---|---|---|---|---|
-| q01 jazz vendredi 11 décembre | réponse | réponse | réponse | 100 % |
-| q02 exposition photo | réponse | réponse | réponse | 25 % |
-| q03 cirque en décembre | réponse | refus | réponse | 0 % |
-| q04 marché de Noël | réponse | réponse | réponse | 67 % |
-| q05 escape game enfants | réponse | réponse | réponse | 67 % |
-| q06 Casse-noisette (date, prix) | réponse | refus partiel | réponse sans le prix | 33 % |
-| q07 street art gratuit | réponse | réponse | réponse | 67 % |
-| q08 brocante ce week-end | réponse | réponse | réponse | 33 % |
-| q09 danse avec enfants | réponse | réponse | réponse | 0 % |
-| q10 Taylor Swift | refus | refus | refus | - |
-| q11 festivals à Marseille | refus | hors sujet | refus + « la base ne couvre que Paris » | - |
-| q12 capitale de l'Australie | hors sujet | hors sujet | hors sujet | - |
-| q13 question confuse | recadrage | refus + suggestion | refus + demande de précision | - |
+| Question | Attendu | Obtenu | Éléments attendus trouvés |
+|---|---|---|---|
+| q01 jazz vendredi 11 décembre | réponse | réponse | 100 % |
+| q02 exposition photo | réponse | réponse | 25 % |
+| q03 cirque en décembre | réponse | réponse | 0 % |
+| q04 marché de Noël | réponse | réponse | 67 % |
+| q05 escape game enfants | réponse | réponse | 67 % |
+| q06 Casse-noisette (date, prix) | réponse | réponse sans le prix | 33 % |
+| q07 street art gratuit | réponse | réponse | 67 % |
+| q08 brocante ce week-end | réponse | réponse | 33 % |
+| q09 danse avec enfants | réponse | réponse | 0 % |
+| q10 Taylor Swift | refus | refus | - |
+| q11 festivals à Marseille | refus | refus + « la base ne couvre que Paris » | - |
+| q12 capitale de l'Australie | hors sujet | hors sujet | - |
+| q13 question confuse | recadrage | refus + demande de précision | - |
 
 **Analyse qualitative.**
 
@@ -474,7 +459,7 @@ Bonnes réponses :
 - *q01* : les deux concerts du jour, « Jazzmazz : Naïssam Jalal en concert »
   (20h, Centre Culturel Arménien) et « Laura Buenrostro Latin jazz » (21h,
   Le Melville, 10 euros), avec leurs liens.
-- *q03* : le modèle local refusait. Mistral Small propose « Fanfare » au
+- *q03* : Mistral Small propose « Fanfare » au
   Cirque Électrique, un vrai spectacle de cirque en décembre, même si ce n'est
   pas celui de la référence.
 - *q11* : « Je n'ai pas trouvé d'événement correspondant... La base ne couvre
@@ -487,9 +472,8 @@ Mauvaises réponses et causes :
   sont pas dans le contexte, le modèle fait avec ce qu'il a. C'est un problème
   de recherche, pas de génération.
 - *q06 (Casse-noisette)* : les bonnes dates, mais « le tarif n'est pas précisé »
-  alors que la base indique « De 45 à 75 euros ». Le modèle local faisait la
-  même erreur. Comme deux modèles différents la font, le passage qui contient
-  le prix n'arrive probablement pas dans le contexte.
+  alors que la base indique « De 45 à 75 euros ». Le passage qui contient le
+  prix n'arrive probablement pas dans le contexte.
 - *q13* : la demande de précision est là, mais le modèle parle de « ce soir,
   samedi 13 décembre » alors qu'on est le vendredi 11. L'évaluation automatique
   compte la réponse comme correcte, un humain ne le ferait pas.
@@ -517,18 +501,16 @@ Mauvaises réponses et causes :
   dixième de centime par question.
 - API robuste (validation, codes d'erreur explicites, mode dégradé sans
   index), documentée par Swagger et testée automatiquement.
-- Deux modes interchangeables par une seule variable : l'API Mistral pour la
-  rapidité, Ollama en local pour travailler gratuitement et sans internet.
-  La recherche reste locale dans les deux cas.
+- La recherche tourne entièrement sur la machine : seul un appel par
+  question part vers l'API Mistral.
 
 **Limites du POC.**
 - Recherche : c'est le point faible. À peine la moitié des éléments attendus
   arrivent dans le contexte (50,9 %, context recall Ragas de 0,34), et ce
-  chiffre n'a pas bougé en changeant de modèle. Un meilleur LLM ne compense
+  chiffre n'a pas bougé en changeant le prompt. Un meilleur LLM ne compense
   pas un passage qui ne lui est jamais donné.
-- Dépendance à l'API : sans internet ou sans crédits, il faut repasser en
-  local, où la réponse prend près de deux minutes sur notre portable de 2014
-  sans GPU.
+- Dépendance à l'API : sans internet ou sans crédits Mistral, l'assistant
+  ne peut plus rédiger de réponse.
 - Dates relatives : « demain » ou « ce week-end » sont encore parfois mal
   interprétés.
 - Évaluation : 13 questions, c'est peu. Une seule question qui change de
