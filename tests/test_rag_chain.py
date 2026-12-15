@@ -4,7 +4,7 @@ import pytest
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-from src.rag.chain import InvalidQuestionError, RAGAssistant
+from src.rag.chain import NO_ANSWER, OFF_TOPIC, InvalidQuestionError, RAGAssistant, is_refusal
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
 
@@ -30,6 +30,20 @@ def test_ask_returns_answer_and_sources():
     result = make_assistant([(doc("1"), 0.3), (doc("2"), 0.5)]).ask("Un concert de jazz ?")
     assert result["answer"] == "Voici un concert."
     assert [s["uid"] for s in result["sources"]] == ["1", "2"]
+
+
+@pytest.mark.parametrize("refusal", [OFF_TOPIC, NO_ANSWER + " La base ne couvre que Paris."])
+def test_refusal_returns_no_sources_but_keeps_contexts(refusal):
+    llm = FakeListChatModel(responses=[refusal])
+    assistant = RAGAssistant(FakeStore([(doc("1"), 0.3), (doc("2"), 0.5)]), llm, top_k=3, now_fn=lambda: NOW)
+    result = assistant.ask("Quelle est la capitale de l'Australie ?")
+    assert result["sources"] == []
+    assert len(result["contexts"]) == 2
+
+
+def test_refusal_detection_tolerates_typographic_apostrophe():
+    assert is_refusal(NO_ANSWER.replace("'", "’"))
+    assert not is_refusal("Voici deux expositions photo à Paris.")
 
 
 def test_one_chunk_per_event():

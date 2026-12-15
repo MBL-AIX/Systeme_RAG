@@ -56,6 +56,19 @@ def tokenize(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9]+", text) if len(t) > 1 and t not in _STOPWORDS]
 
 
+def _plain(text: str) -> str:
+    """Minuscules, sans accents ni apostrophes typographiques, pour comparer des phrases."""
+    text = text.replace("’", "'").lower()
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
+def is_refusal(answer: str) -> bool:
+    """Vrai si le LLM a refuse (hors sujet ou aucun evenement) : la reponse
+    commence alors par l'une des deux phrases imposees par le prompt."""
+    start = _plain(answer.strip().lstrip("\"«“ "))
+    return any(start.startswith(_plain(sentence)) for sentence in (NO_ANSWER, OFF_TOPIC))
+
+
 class InvalidQuestionError(ValueError):
     """Question vide ou trop courte pour etre traitee."""
 
@@ -195,6 +208,9 @@ class RAGAssistant:
             }
         ).strip()
 
+        # Les sources sont les evenements sur lesquels la reponse s'appuie : en cas
+        # de refus, il n'y en a aucun. Les contexts restent complets pour l'evaluation.
+        cited = [] if is_refusal(answer) else hits
         return {
             "question": question,
             "answer": answer,
@@ -207,7 +223,7 @@ class RAGAssistant:
                     "city": doc.metadata.get("city"),
                     "url": doc.metadata.get("url"),
                 }
-                for doc, _ in hits
+                for doc, _ in cited
             ],
             "contexts": [doc.page_content for doc in documents],
             "model": self.model_name,
