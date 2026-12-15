@@ -46,9 +46,7 @@ class Settings:
     openagenda_api_key: str
     agenda_uid: str
     city: str
-    llm_provider: str
     llm_model: str
-    ollama_base_url: str
     embed_provider: str
     embed_model: str
     chunk_size: int
@@ -65,18 +63,11 @@ class Settings:
 def get_settings() -> Settings:
     """Relit l'environnement a chaque appel, ce qui simplifie les tests.
 
-    Deux fournisseurs possibles pour chaque brique :
-    - generation : "ollama" (modele Mistral open source execute en local, gratuit)
-      ou "mistral" (API payante de Mistral) ;
-    - embeddings : "local" (fastembed, modele multilingue sur CPU, gratuit)
-      ou "mistral" (mistral-embed via l'API).
+    La generation passe par l'API Mistral. Pour les embeddings, deux choix :
+    "local" (fastembed, modele multilingue sur CPU, gratuit) ou "mistral"
+    (mistral-embed via l'API).
     """
-    llm_provider = os.getenv("LLM_PROVIDER", "ollama").lower()
     embed_provider = os.getenv("EMBED_PROVIDER", "local").lower()
-    if llm_provider == "mistral":
-        llm_model = os.getenv("MISTRAL_LLM_MODEL", "mistral-small-latest")
-    else:
-        llm_model = os.getenv("OLLAMA_MODEL", "ministral-3:3b")
     if embed_provider == "mistral":
         embed_model = os.getenv("MISTRAL_EMBED_MODEL", "mistral-embed")
     else:
@@ -89,9 +80,7 @@ def get_settings() -> Settings:
         openagenda_api_key=os.getenv("OPENAGENDA_API_KEY", ""),
         agenda_uid=os.getenv("OPENAGENDA_AGENDA_UID", ""),
         city=os.getenv("OPENAGENDA_CITY", "Paris"),
-        llm_provider=llm_provider,
-        llm_model=llm_model,
-        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        llm_model=os.getenv("MISTRAL_LLM_MODEL", "mistral-small-latest"),
         embed_provider=embed_provider,
         embed_model=embed_model,
         chunk_size=_int_env("CHUNK_SIZE", default_chunk),

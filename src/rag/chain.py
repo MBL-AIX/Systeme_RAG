@@ -217,27 +217,13 @@ class RAGAssistant:
 
 
 def build_llm(settings, temperature: float = 0.2):
-    """LLM selon le fournisseur configure (LLM_PROVIDER)."""
-    if settings.llm_provider == "mistral":
-        from langchain_mistralai import ChatMistralAI
+    """Modele de generation : Mistral Small via l'API Mistral."""
+    from langchain_mistralai import ChatMistralAI
 
-        if not settings.mistral_api_key:
-            raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
-        return ChatMistralAI(
-            model=settings.llm_model, api_key=settings.mistral_api_key, temperature=temperature, max_retries=4, timeout=60
-        )
-
-    from langchain_ollama import ChatOllama
-
-    # num_ctx couvre le prompt systeme et 5 evenements ; num_predict borne la
-    # duree de generation sur CPU.
-    return ChatOllama(
-        model=settings.llm_model,
-        base_url=settings.ollama_base_url,
-        temperature=temperature,
-        num_ctx=4096,
-        num_predict=450,
-        keep_alive="30m",
+    if not settings.mistral_api_key:
+        raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
+    return ChatMistralAI(
+        model=settings.llm_model, api_key=settings.mistral_api_key, temperature=temperature, max_retries=4, timeout=60
     )
 
 

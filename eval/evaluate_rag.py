@@ -8,7 +8,7 @@ Deux familles de metriques :
   precision / recall), plus couteuses et sensibles aux quotas de l'API.
 
 Usage :
-    python -m eval.evaluate_rag                 # assistant en local
+    python -m eval.evaluate_rag                 # assistant charge dans le script
     python -m eval.evaluate_rag --api-url http://localhost:8000
     python -m eval.evaluate_rag --no-ragas      # metriques lexicales seules
 """
@@ -258,7 +258,7 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
 
 def main(argv: list[str] | None = None) -> dict[str, Any]:
     parser = argparse.ArgumentParser(description="Evaluation de l'assistant RAG")
-    parser.add_argument("--api-url", help="Interroge l'API au lieu de l'assistant local")
+    parser.add_argument("--api-url", help="Interroge l'API HTTP au lieu de charger l'assistant dans le script")
     parser.add_argument("--no-ragas", action="store_true", help="Desactive les metriques Ragas")
     parser.add_argument("--pause", type=float, default=1.5, help="Pause entre questions (quota Mistral)")
     parser.add_argument("--testset", type=Path, default=TESTSET_PATH)
