@@ -52,20 +52,21 @@ Résultat : `data/processed/events_clean.json`.
 
 `src/vectorstore/build_index.py` :
 
-1. découpe les textes longs en morceaux (« chunks ») d'environ 450 caractères
-   avec 80 caractères de recouvrement, pour que chaque morceau reste précis ;
+1. découpe les textes longs en morceaux (« chunks ») d'environ 800 caractères
+   avec 120 caractères de recouvrement, pour que chaque morceau reste précis ;
    les morceaux de suite reçoivent un rappel du titre, des dates et du lieu ;
-2. transforme chaque morceau en vecteur de 384 nombres avec un modèle
-   multilingue exécuté sur le processeur (fastembed) : deux textes de sens
-   proche donnent des vecteurs proches. L'API `mistral-embed` (1 024
-   dimensions) peut le remplacer via `EMBED_PROVIDER=mistral` ;
+2. transforme chaque morceau en vecteur de 1 024 nombres avec `mistral-embed`,
+   via l'API Mistral : deux textes de sens proche donnent des vecteurs proches.
+   Ça prend 6 minutes pour les 7 438 morceaux. On a d'abord utilisé un petit
+   modèle sur le processeur (fastembed, `EMBED_PROVIDER=local`), mais
+   `mistral-embed` trouve nettement plus de bons passages ;
 3. range ces vecteurs dans un index FAISS, sauvegardé dans `data/index/`.
 
 ## Étape 5 - Répondre aux questions
 
 `src/rag/chain.py` assemble la chaîne LangChain :
 
-1. la question est vectorisée sur la machine, puis FAISS (proximité de sens) et
+1. la question est vectorisée avec `mistral-embed`, puis FAISS (proximité de sens) et
    BM25 (mots exacts, utile pour les noms propres) cherchent les morceaux les
    plus proches ; les deux listes sont fusionnées ;
 2. on ne garde qu'un morceau par événement et on écarte les événements terminés ;
@@ -73,8 +74,8 @@ Résultat : `data/processed/events_clean.json`.
    répondre uniquement à partir de ce contexte, de dire clairement quand rien
    ne correspond et de refuser les questions hors sujet ;
 4. Mistral Small (`mistral-small-latest`) rédige la réponse via l'API
-   Mistral. C'est la seule étape qui sort de la machine, avec un seul appel
-   par question. La réponse arrive en une seconde environ.
+   Mistral. Avec la vectorisation de la question, ça fait deux appels à l'API
+   par question, et la réponse arrive en un peu plus d'une seconde.
 
 L'accès à l'API demande le paiement à l'usage : on a pris des crédits prépayés,
 sans recharge automatique, ce qui plafonne la dépense. Une question coûte moins

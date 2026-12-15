@@ -6,13 +6,12 @@ Les descriptions d'événements sont vectorisées, indexées dans FAISS, puis
 interrogées par une chaîne LangChain qui fait générer la réponse par un modèle
 Mistral. Le tout est exposé par une API FastAPI conteneurisée.
 
-La recherche se fait entièrement sur la machine : les embeddings sont calculés
-sur CPU avec fastembed, et FAISS est combiné à BM25 pour retrouver aussi les
-noms propres. Seule la rédaction de la réponse sort de la machine : elle est
-confiée à **Mistral Small** (`mistral-small-latest`) via l'API Mistral, avec un
-seul appel par question. La réponse arrive en une à deux secondes. Il faut une
-clé Mistral avec le paiement à l'usage activé, mais une question coûte moins
-d'un dixième de centime.
+Tout passe par l'API Mistral : les descriptions et les questions sont
+vectorisées avec **mistral-embed**, et la réponse est rédigée par **Mistral
+Small** (`mistral-small-latest`). FAISS est combiné à BM25 pour retrouver
+aussi les noms propres, et cette recherche se fait sur la machine. La réponse
+arrive en une à deux secondes. Il faut une clé Mistral avec le paiement à
+l'usage activé, mais une question coûte moins d'un dixième de centime.
 
 ```
 Open Agenda --> ingestion --> nettoyage --> chunks --> embeddings --> FAISS
@@ -43,9 +42,9 @@ Variables principales du `.env` :
 | `OPENAGENDA_AGENDA_UID` | agenda ciblé | `648405` (Que faire à Paris) |
 | `MISTRAL_API_KEY` | génération via l'API Mistral | - |
 | `MISTRAL_LLM_MODEL` | modèle de génération | `mistral-small-latest` |
-| `EMBED_PROVIDER` | `local` (fastembed) ou `mistral` (API) | `local` |
-| `LOCAL_EMBED_MODEL` | modèle d'embedding local | `paraphrase-multilingual-MiniLM-L12-v2` |
-| `CHUNK_SIZE` / `CHUNK_OVERLAP` | découpage | `450` / `80` avec fastembed |
+| `EMBED_PROVIDER` | `mistral` (API) ou `local` (fastembed, sur CPU) | `mistral` |
+| `MISTRAL_EMBED_MODEL` | modèle d'embedding | `mistral-embed` |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | découpage | `800` / `120` (`450` / `80` en local) |
 | `RETRIEVER_TOP_K` | événements passés au LLM | `5` |
 | `MAX_EVENTS` | limite d'ingestion (0 = tout) | `0` |
 | `ADMIN_TOKEN` | protège `/rebuild` si défini | vide |
@@ -127,11 +126,11 @@ Les tests unitaires tournent aussi en CI (GitHub Actions) à chaque push et
 pull request. Les résultats d'évaluation sont écrits dans `eval/results/`
 (JSON détaillé et synthèse Markdown).
 
-Derniers résultats sur les 13 questions du jeu de test, avec l'API Mistral :
-13 comportements corrects sur 13, une seconde de réponse en médiane, et un
-score de fidélité Ragas de 0,86. Le point faible reste la recherche : les
-bons passages ne remontent qu'environ une fois sur deux. Le détail est dans
-le rapport technique, section 7.
+Derniers résultats sur les 13 questions du jeu de test : 13 comportements
+corrects sur 13, 1,4 s de réponse en médiane, et un score de fidélité Ragas de
+0,99. Passer de fastembed à `mistral-embed` a fait monter la part des éléments
+attendus trouvés dans le contexte de 50,9 % à 58,3 %. La recherche reste le
+point à améliorer. Le détail est dans le rapport technique, section 7.
 
 ## Structure du dépôt
 
@@ -140,7 +139,7 @@ api/                 API FastAPI (main.py, schemas.py)
 src/
   config.py          lecture du .env, chemins de données
   ingestion/         client Open Agenda, nettoyage des événements
-  vectorstore/       chunking, embeddings (local ou Mistral), index FAISS
+  vectorstore/       chunking, embeddings (Mistral ou local), index FAISS
   rag/               chaîne LangChain (retriever + prompt + LLM)
 scripts/             pipeline complet, démo, recherche d'agenda
 eval/                jeu de test annoté, script d'évaluation, résultats
