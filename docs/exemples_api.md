@@ -50,7 +50,7 @@ Réponse :
 |---|---|
 | `question` | question nettoyée |
 | `answer` | réponse générée |
-| `sources` | événements utilisés : `uid`, `title`, `date_range`, `location`, `city`, `url` |
+| `sources` | événements utilisés : `uid`, `title`, `date_range`, `location`, `city`, `url` ; liste vide quand l'assistant refuse (hors sujet ou aucun événement) |
 | `model` | modèle de génération |
 | `latency_ms` | temps de traitement |
 
