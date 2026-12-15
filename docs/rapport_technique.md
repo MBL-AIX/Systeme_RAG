@@ -339,7 +339,7 @@ Réponse obtenue dans le conteneur Docker (sources tronquées à deux). La répo
 ```
 
 **Tests effectués et documentés.**
-- 29 tests unitaires (dont 7 sur l'API avec `TestClient` et un assistant simulé),
+- 30 tests unitaires (dont 7 sur l'API avec `TestClient` et un assistant simulé),
   exécutés à chaque push par GitHub Actions ; couverture 71 % sur `src`, `api` et `eval`.
 - 2 tests d'intégration bout en bout sur l'index réel (`pytest -m integration`).
 - Essais manuels via Swagger UI, `curl` et `scripts/demo_queries.py`, directement
