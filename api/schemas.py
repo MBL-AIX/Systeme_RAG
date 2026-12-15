@@ -13,7 +13,7 @@ class AskRequest(BaseModel):
         min_length=3,
         max_length=500,
         description="Question de l'utilisateur en langage naturel.",
-        examples=["Quels concerts de jazz à Paris cette semaine ?"],
+        examples=["Un spectacle à voir avec des enfants pendant les vacances de Noël ?"],
     )
     top_k: int = Field(5, ge=1, le=10, description="Nombre maximal d'événements utilisés comme contexte.")
 
