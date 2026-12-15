@@ -119,7 +119,7 @@ class RAGAssistant:
     def _bm25_index(self):
         """Index BM25 construit une fois sur les chunks du docstore FAISS.
 
-        Le modele d'embedding local capte mal les noms propres et les dates
+        La recherche vectorielle capte mal les noms propres et les dates
         ("Naissam Jalal", "vendredi 11 decembre") : la recherche par mots-cles
         compense cette faiblesse."""
         if self._bm25 is None:

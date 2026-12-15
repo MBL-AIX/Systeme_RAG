@@ -26,8 +26,6 @@ RAW_EVENTS_PATH = RAW_DIR / "events_raw.json"
 CLEAN_EVENTS_PATH = PROCESSED_DIR / "events_clean.json"
 INDEX_NAME = "events"
 INDEX_METADATA_PATH = INDEX_DIR / "metadata.json"
-# Cache des modeles d'embedding locaux (telecharges une seule fois).
-MODELS_DIR = Path(os.getenv("MODELS_DIR", ROOT_DIR / "models"))
 
 
 def _int_env(name: str, default: int) -> int:
@@ -47,7 +45,6 @@ class Settings:
     agenda_uid: str
     city: str
     llm_model: str
-    embed_provider: str
     embed_model: str
     chunk_size: int
     chunk_overlap: int
@@ -63,28 +60,18 @@ class Settings:
 def get_settings() -> Settings:
     """Relit l'environnement a chaque appel, ce qui simplifie les tests.
 
-    La generation passe par l'API Mistral. Pour les embeddings, deux choix :
-    "mistral" (mistral-embed via l'API, retenu apres evaluation) ou "local"
-    (fastembed, petit modele multilingue sur CPU, gratuit).
+    Tout passe par l'API Mistral : mistral-embed pour les vecteurs, Mistral
+    Small pour la generation.
     """
-    embed_provider = os.getenv("EMBED_PROVIDER", "mistral").lower()
-    if embed_provider == "mistral":
-        embed_model = os.getenv("MISTRAL_EMBED_MODEL", "mistral-embed")
-    else:
-        embed_model = os.getenv("LOCAL_EMBED_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
-    # Le modele local tronque au-dela de 128 tokens : des chunks plus courts evitent
-    # de perdre la fin des passages.
-    default_chunk, default_overlap = (800, 120) if embed_provider == "mistral" else (450, 80)
     return Settings(
         mistral_api_key=os.getenv("MISTRAL_API_KEY", ""),
         openagenda_api_key=os.getenv("OPENAGENDA_API_KEY", ""),
         agenda_uid=os.getenv("OPENAGENDA_AGENDA_UID", ""),
         city=os.getenv("OPENAGENDA_CITY", "Paris"),
         llm_model=os.getenv("MISTRAL_LLM_MODEL", "mistral-small-latest"),
-        embed_provider=embed_provider,
-        embed_model=embed_model,
-        chunk_size=_int_env("CHUNK_SIZE", default_chunk),
-        chunk_overlap=_int_env("CHUNK_OVERLAP", default_overlap),
+        embed_model=os.getenv("MISTRAL_EMBED_MODEL", "mistral-embed"),
+        chunk_size=_int_env("CHUNK_SIZE", 800),
+        chunk_overlap=_int_env("CHUNK_OVERLAP", 120),
         top_k=_int_env("RETRIEVER_TOP_K", 5),
         # 0 signifie "pas de limite" : tout l'agenda est recupere.
         max_events=_int_env("MAX_EVENTS", 0),

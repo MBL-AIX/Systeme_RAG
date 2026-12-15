@@ -185,8 +185,7 @@ def run_ragas(rows: list[dict[str, Any]], settings) -> dict[str, Any]:
     llm = LangchainLLMWrapper(
         ChatMistralAI(model=settings.llm_model, api_key=settings.mistral_api_key, temperature=0, max_retries=6, timeout=120)
     )
-    # Meme modele d'embedding que l'index : avec EMBED_PROVIDER=local, embed_model
-    # designe un modele fastembed que l'API Mistral ne connait pas.
+    # Meme modele d'embedding que l'index (mistral-embed).
     embeddings = LangchainEmbeddingsWrapper(get_embeddings(settings))
     result = evaluate(
         dataset,

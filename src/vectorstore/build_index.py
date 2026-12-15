@@ -85,19 +85,12 @@ def batched(items: list[Any], size: int) -> Iterator[list[Any]]:
 
 
 def get_embeddings(settings):
-    """Modele d'embedding selon le fournisseur configure (EMBED_PROVIDER)."""
-    if settings.embed_provider == "mistral":
-        from langchain_mistralai import MistralAIEmbeddings
+    """Modele d'embedding : mistral-embed via l'API Mistral."""
+    from langchain_mistralai import MistralAIEmbeddings
 
-        if not settings.mistral_api_key:
-            raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
-        return MistralAIEmbeddings(model=settings.embed_model, api_key=settings.mistral_api_key)
-
-    from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
-
-    from src.config import MODELS_DIR
-
-    return FastEmbedEmbeddings(model_name=settings.embed_model, cache_dir=str(MODELS_DIR), batch_size=64)
+    if not settings.mistral_api_key:
+        raise ValueError("Cle API Mistral manquante (MISTRAL_API_KEY).")
+    return MistralAIEmbeddings(model=settings.embed_model, api_key=settings.mistral_api_key)
 
 
 @retry(reraise=True, stop=stop_after_attempt(6), wait=wait_exponential(multiplier=2, min=2, max=60))
@@ -181,13 +174,8 @@ def rebuild_index(settings, events_path: Path, index_dir: Path, metadata_path: P
 
     embeddings = get_embeddings(settings)
     started = time.perf_counter()
-    remote = settings.embed_provider == "mistral"
-    vectors = embed_documents(
-        embeddings,
-        documents,
-        batch_size=EMBED_BATCH_SIZE if remote else 256,
-        pause_seconds=1.1 if remote else 0,
-    )
+    # Pause entre les lots pour respecter la limite de debit de l'API.
+    vectors = embed_documents(embeddings, documents, batch_size=EMBED_BATCH_SIZE, pause_seconds=1.1)
     store = build_vectorstore(documents, embeddings, vectors)
     save_vectorstore(store, index_dir, index_name)
 
@@ -195,7 +183,7 @@ def rebuild_index(settings, events_path: Path, index_dir: Path, metadata_path: P
         metadata_path,
         n_events=len(events),
         n_chunks=len(documents),
-        embedding_provider=settings.embed_provider,
+        embedding_provider="mistral",
         embedding_model=settings.embed_model,
         embedding_dim=len(vectors[0]),
         chunk_size=settings.chunk_size,

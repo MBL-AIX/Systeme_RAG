@@ -5,8 +5,7 @@ langchain-mistralai==0.2.3
 faiss-cpu==1.9.0
 mistralai==1.2.3
 
-# --- Embeddings et recherche (sur la machine) ---
-fastembed==0.9.1
+# --- Recherche par mots-cles ---
 rank-bm25==0.2.2
 
 # --- Données / prétraitement ---

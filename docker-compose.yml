@@ -9,9 +9,8 @@ services:
       - .env
     environment:
       DATA_DIR: /app/data
-      MODELS_DIR: /app/data/models
-    # L'index, les donnees et le modele d'embedding restent sur l'hote : l'image
-    # reste legere et un /rebuild dans le conteneur persiste apres redemarrage.
+    # L'index et les donnees restent sur l'hote : l'image reste legere et un
+    # /rebuild dans le conteneur persiste apres redemarrage.
     volumes:
       - ./data:/app/data
     restart: unless-stopped
