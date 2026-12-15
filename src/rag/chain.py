@@ -206,9 +206,8 @@ class RAGAssistant:
                     "location": doc.metadata.get("location_name"),
                     "city": doc.metadata.get("city"),
                     "url": doc.metadata.get("url"),
-                    "score": round(score, 4),
                 }
-                for doc, score in hits
+                for doc, _ in hits
             ],
             "contexts": [doc.page_content for doc in documents],
             "model": self.model_name,
@@ -247,4 +246,4 @@ if __name__ == "__main__":
     result = build_assistant(get_settings(), INDEX_DIR, INDEX_NAME).ask(question)
     print(result["answer"])
     for source in result["sources"]:
-        print("-", source["title"], "|", source["date_range"], "|", source["score"])
+        print("-", source["title"], "|", source["date_range"])
