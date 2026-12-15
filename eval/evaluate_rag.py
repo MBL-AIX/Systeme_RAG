@@ -206,11 +206,26 @@ def run_ragas(rows: list[dict[str, Any]], settings) -> dict[str, Any]:
     return {"means": means, "per_question": per_question}
 
 
-def local_asker() -> Callable[[str], dict[str, Any]]:
+def reference_moment(reference_date: str | None) -> datetime | None:
+    """Milieu de journee a Paris le jour ou le jeu de test a ete annote.
+
+    Les questions parlent de « ce vendredi » ou de « ce week-end » : on se place
+    a cette date pour que deux evaluations lancees a des jours differents
+    restent comparables.
+    """
+    if not reference_date:
+        return None
+    return datetime.fromisoformat(reference_date).replace(hour=13, minute=30, tzinfo=timezone.utc)
+
+
+def local_asker(reference_date: str | None = None) -> Callable[[str], dict[str, Any]]:
     from src.config import INDEX_DIR, INDEX_NAME, get_settings
     from src.rag.chain import build_assistant
 
     assistant = build_assistant(get_settings(), INDEX_DIR, INDEX_NAME)
+    moment = reference_moment(reference_date)
+    if moment is not None:
+        assistant.now_fn = lambda: moment
     return assistant.ask
 
 
@@ -268,7 +283,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
 
     settings = get_settings()
     testset = json.loads(args.testset.read_text(encoding="utf-8"))
-    ask = api_asker(args.api_url) if args.api_url else local_asker()
+    # Via l'API HTTP, l'assistant garde la date reelle du serveur.
+    ask = api_asker(args.api_url) if args.api_url else local_asker(testset.get("reference_date"))
 
     rows = []
     for item in testset["items"]:
@@ -302,6 +318,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "reference_date": testset.get("reference_date"),
         "llm_model": settings.llm_model,
         "embedding_model": settings.embed_model,
         "summary": summary,

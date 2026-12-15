@@ -23,3 +23,10 @@ def test_testset_covers_edge_cases():
     items = json.loads(ev.TESTSET_PATH.read_text(encoding="utf-8"))["items"]
     assert len(items) >= 10
     assert {"answer", "no_answer", "off_topic", "clarify"} <= {i["expected_behavior"] for i in items}
+
+
+def test_reference_moment_fixes_the_day_of_the_testset():
+    moment = ev.reference_moment("2026-12-11")
+    assert (moment.year, moment.month, moment.day) == (2026, 12, 11)
+    assert moment.tzinfo is not None
+    assert ev.reference_moment(None) is None
