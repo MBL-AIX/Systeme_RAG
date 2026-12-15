@@ -320,8 +320,7 @@ Réponse obtenue dans le conteneur Docker (sources tronquées à deux). La répo
       "date_range": "Mardi 15 décembre, 19h30",
       "location": "Hôtel de Ville",
       "city": "Paris",
-      "url": "https://openagenda.com/que-faire-a-paris/events/87922778_le-9e-arrondissement-epicentre-des-debuts-du-jazz-en-france",
-      "score": 0.0164
+      "url": "https://openagenda.com/que-faire-a-paris/events/87922778_le-9e-arrondissement-epicentre-des-debuts-du-jazz-en-france"
     },
     {
       "uid": "14338847",
@@ -329,8 +328,7 @@ Réponse obtenue dans le conteneur Docker (sources tronquées à deux). La répo
       "date_range": "Vendredi 11 décembre, 20h00",
       "location": "Centre Culturel Arménien Alex Manoogian",
       "city": "Paris",
-      "url": "https://openagenda.com/que-faire-a-paris/events/14338847_jazzmazz-naissam-jalal-en-concert",
-      "score": 0.0164
+      "url": "https://openagenda.com/que-faire-a-paris/events/14338847_jazzmazz-naissam-jalal-en-concert"
     }
   ],
   "model": "mistral-small-latest",
