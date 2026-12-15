@@ -64,10 +64,10 @@ def get_settings() -> Settings:
     """Relit l'environnement a chaque appel, ce qui simplifie les tests.
 
     La generation passe par l'API Mistral. Pour les embeddings, deux choix :
-    "local" (fastembed, modele multilingue sur CPU, gratuit) ou "mistral"
-    (mistral-embed via l'API).
+    "mistral" (mistral-embed via l'API, retenu apres evaluation) ou "local"
+    (fastembed, petit modele multilingue sur CPU, gratuit).
     """
-    embed_provider = os.getenv("EMBED_PROVIDER", "local").lower()
+    embed_provider = os.getenv("EMBED_PROVIDER", "mistral").lower()
     if embed_provider == "mistral":
         embed_model = os.getenv("MISTRAL_EMBED_MODEL", "mistral-embed")
     else:
