@@ -1,0 +1,31 @@
+# Environnements virtuels
+envp7/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+
+# Donnees regenerables via les scripts (seuls les .gitkeep sont versionnes)
+data/raw/*
+data/processed/*
+data/index/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/index/.gitkeep
+
+# Modeles d'embedding telecharges localement
+models/
+data/models/
+
+# Support de soutenance genere localement
+docs/presentation.pptx
+scripts/build_slides.py
+
+# OS / editeur
+.DS_Store
+.vscode/
+*.log

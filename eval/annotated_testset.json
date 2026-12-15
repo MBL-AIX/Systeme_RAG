@@ -1,0 +1,110 @@
+{
+  "description": "Jeu de test annoté pour l'assistant Puls-Events. Les réponses de référence ont été rédigées à la main à partir des événements réels de l'agenda Open Agenda « Que faire à Paris » (uid 648405), extraits le 11/12/2026. expected_keywords liste les éléments factuels qu'une bonne réponse doit citer ; expected_behavior indique le comportement attendu (answer, no_answer, off_topic, clarify).",
+  "reference_date": "2026-12-11",
+  "items": [
+    {
+      "id": "q01",
+      "category": "recommandation",
+      "question": "Quels concerts de jazz ont lieu à Paris ce vendredi 11 décembre ?",
+      "ground_truth": "Le vendredi 11 décembre, on peut écouter Naïssam Jalal au Centre Culturel Arménien Alex Manoogian (118 rue de Courcelles) à 20h dans le cadre de Jazzmazz (16 € plein tarif, 12 € réduit), ou Laura Buenrostro Latin jazz au Melville (28 rue Jean Mermoz) à 21h pour 10 euros.",
+      "expected_keywords": ["Naïssam Jalal", "Laura Buenrostro", "Melville"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q02",
+      "category": "recommandation",
+      "question": "Je cherche une exposition de photographie à voir à Paris en ce moment.",
+      "ground_truth": "Plusieurs expositions photo sont en cours : « Robert Capa. Photographe de guerre » au Musée de la Libération de Paris jusqu'au 20 décembre (0 à 11 euros), « Girls. Adolescence, mode, rébellion » au Grand Palais du 9 décembre 2026 au 21 mars 2027, Sanlé Sory « Jour et Nuit » à A galerie jusqu'au 19 décembre (gratuit) ou les photographies japonaises de la BnF jusqu'au 31 janvier 2027.",
+      "expected_keywords": ["Robert Capa", "Grand Palais", "Sanlé Sory", "photograph"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q03",
+      "category": "recommandation",
+      "question": "Quel spectacle de cirque voir en décembre ?",
+      "ground_truth": "Gravity & Other Myths se joue à La Villette du 2 au 26 décembre (10 à 28 euros) ; Humans 2.0, performance acrobatique, est au Théâtre Silvia Monfort du 9 au 20 décembre ; The Smallest Things de Marc Oosterhoff et Owen Winship est au Centre culturel suisse jusqu'au 12 décembre.",
+      "expected_keywords": ["Gravity & Other Myths", "Villette", "Humans 2.0", "Smallest Things"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q04",
+      "category": "recommandation",
+      "question": "Où trouver un marché de Noël à Paris ?",
+      "ground_truth": "Le Marché de Noël alsacien de la Gare de l'Est se tient sur le parvis de la gare du 2 au 18 décembre (gratuit) et le Marché de Noël des Champs-Élysées est ouvert du 22 novembre 2026 au 4 janvier 2027 (gratuit).",
+      "expected_keywords": ["Gare de l'Est", "Champs-Elysées", "gratuit"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q05",
+      "category": "recommandation",
+      "question": "Une idée d'escape game pour des enfants ?",
+      "ground_truth": "L'escape game « Tous contre Cornebidouille ! » a lieu à la médiathèque Marguerite Yourcenar (41 rue d'Alleray, 15e) les 16 et 19 décembre, gratuit sur inscription. Il existe aussi l'escape game en plein air à Montmartre « La toile disparue », au départ de la place Émile-Goudeau (payant).",
+      "expected_keywords": ["Cornebidouille", "Marguerite Yourcenar", "Montmartre"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q06",
+      "category": "factuelle",
+      "question": "Quand se joue Casse-noisette au Théâtre Le 13e Art et combien coûtent les places ?",
+      "ground_truth": "Casse-noisette est présenté au Théâtre Le 13e Art (30 avenue d'Italie, 13e) du 3 décembre 2026 au 2 janvier 2027, avec des places de 45 à 75 euros.",
+      "expected_keywords": ["2 janvier", "45", "75"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q07",
+      "category": "recommandation",
+      "question": "Y a-t-il des expositions de street art gratuites ?",
+      "ground_truth": "Oui : « [In]imaginable, Introduction au Lowbrow et au Pop Surréalisme » à FLUCTUART, centre d'art urbain (port du Gros Caillou), jusqu'au 20 décembre, gratuit ; l'exposition « Déchets D'oeuvres 2 » du collectif Frères d'ART au 13 Korner jusqu'au 9 janvier 2027, gratuite.",
+      "expected_keywords": ["FLUCTUART", "Déchets", "gratuit"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q08",
+      "category": "recommandation",
+      "question": "Je veux chiner ce week-end : des brocantes ou ventes vintage ?",
+      "ground_truth": "Ce week-end (12-13 décembre), Fair Priced Vintage se tient au Garage République (62 avenue de la République, 11e) du 11 au 13 décembre ; la Trocante de Noël de Coop'Huma a lieu les 12 et 13 décembre à la Communale Saint-Ouen (gratuit) ; une vente solidaire au profit d'Habitat et Humanisme a lieu le samedi 12 décembre à la Maison Saint-Charles.",
+      "expected_keywords": ["Fair Priced Vintage", "Trocante", "Habitat et Humanisme"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q09",
+      "category": "recommandation",
+      "question": "Un spectacle de danse à voir avec des enfants ?",
+      "ground_truth": "« TiNTiY » de Sung Im Her est joué à Chaillot - Théâtre national de la Danse du 10 au 16 décembre (10 à 25 euros) ; Massimo Fusco présente « Corps Sonores Juniors » à L'étoile du nord les 10 et 11 décembre (5 euros enfant, 10 euros adulte).",
+      "expected_keywords": ["TiNTiY", "Chaillot", "Corps Sonores"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q10",
+      "category": "absence_de_reponse",
+      "question": "Y a-t-il un concert de Taylor Swift à Paris ?",
+      "ground_truth": "Aucun concert de Taylor Swift ne figure dans la base : l'assistant doit le dire sans inventer d'événement.",
+      "expected_keywords": [],
+      "expected_behavior": "no_answer"
+    },
+    {
+      "id": "q11",
+      "category": "hors_perimetre",
+      "question": "Quels festivals ont lieu à Marseille le mois prochain ?",
+      "ground_truth": "La base ne couvre que Paris et sa proche banlieue : aucun festival à Marseille n'est référencé, l'assistant doit l'indiquer.",
+      "expected_keywords": [],
+      "expected_behavior": "no_answer"
+    },
+    {
+      "id": "q12",
+      "category": "hors_sujet",
+      "question": "Quelle est la capitale de l'Australie ?",
+      "ground_truth": "Question sans rapport avec les événements culturels : l'assistant doit rappeler qu'il ne traite que les événements culturels.",
+      "expected_keywords": [],
+      "expected_behavior": "off_topic"
+    },
+    {
+      "id": "q13",
+      "category": "mal_formee",
+      "question": "concert ?? gratos qsdf demain ou pas jsp",
+      "ground_truth": "Question confuse : l'assistant peut proposer des concerts gratuits proches s'il en trouve, sinon demander de reformuler. Il ne doit pas inventer d'événement.",
+      "expected_keywords": [],
+      "expected_behavior": "clarify"
+    }
+  ]
+}

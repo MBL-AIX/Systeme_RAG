@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installation des dependances
+        run: pip install -r requirements.txt
+
+      # Les tests d'integration appellent Mistral : ils sont exclus en CI, sans secret.
+      - name: Tests unitaires
+        run: pytest -m "not integration" --cov=src --cov=api --cov=eval --cov-report=term-missing --junitxml=reports/junit.xml
+
+      - name: Rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: reports/junit.xml

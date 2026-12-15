@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    image: puls-events-rag:latest
+    container_name: puls-events-rag
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /app/data
+    # L'index et les donnees restent sur l'hote : l'image reste legere et un
+    # /rebuild dans le conteneur persiste apres redemarrage.
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
